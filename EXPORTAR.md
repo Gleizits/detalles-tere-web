@@ -6,6 +6,9 @@ Docker**: solo ZIP + SQL Server 2019 Developer Edition (local) + XAMPP
 **mismos puertos** (8080 web, 8443 HTTPS, 1433 SQL Server) que se usan en la
 PC de desarrollo.
 
+> La configuración de seguridad (HTTPS en 8443, permisos de archivos con
+> `icacls` y el login dedicado de la base de datos) está en `SEGURIDAD.md`.
+
 ---
 
 ## 1. Qué llevar en el .zip
