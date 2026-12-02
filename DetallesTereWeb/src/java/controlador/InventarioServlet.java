@@ -13,6 +13,7 @@ import dao.InventarioDAO;
 import modelo.Categoria;
 import modelo.InventarioItem;
 import modelo.Usuario;
+import util.Sesion;
 
 /**
  * Controlador de Inventario — Fase 1 (alta y edición de artículos).
@@ -42,7 +43,7 @@ public class InventarioServlet extends HttpServlet {
     protected void doGet(HttpServletRequest req, HttpServletResponse resp)
             throws ServletException, IOException {
 
-        Usuario u = (Usuario) req.getSession().getAttribute("usuario");
+        Usuario u = Sesion.usuario(req);
 
         // Mensaje flash
         String mensaje = (String) req.getSession().getAttribute(K_MENSAJE);
@@ -114,7 +115,7 @@ public class InventarioServlet extends HttpServlet {
     protected void doPost(HttpServletRequest req, HttpServletResponse resp)
             throws ServletException, IOException {
 
-        Usuario u = (Usuario) req.getSession().getAttribute("usuario");
+        Usuario u = Sesion.usuario(req);
         String accion = req.getParameter("accion");
 
         try {
