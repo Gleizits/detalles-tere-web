@@ -119,13 +119,20 @@ public class PedidoServlet extends HttpServlet {
             resp.sendRedirect(req.getContextPath() + "/pedidos");
             return;
         }
+        Usuario usuario = (Usuario) req.getSession().getAttribute("usuario");
         Pedido p = pedidoDAO.buscarPorId(id);
         if (p == null) {
+            ok(req.getSession(), "Ese pedido no existe.", true);
             resp.sendRedirect(req.getContextPath() + "/pedidos");
             return;
         }
-        Caja caja = cajaDAO.cajaAbierta(
-                ((Usuario) req.getSession().getAttribute("usuario")).getId());
+        // H4: un empleado solo puede ver sus propios pedidos
+        if (usuario != null && !usuario.isAdmin() && p.getIdUsuario() != usuario.getId()) {
+            ok(req.getSession(), "Solo puedes ver y modificar tus propios pedidos.", true);
+            resp.sendRedirect(req.getContextPath() + "/pedidos");
+            return;
+        }
+        Caja caja = cajaDAO.cajaAbierta(usuario.getId());
         req.setAttribute("titulo", "Pedido #" + p.getIdPedido());
         req.setAttribute("pedido", p);
         req.setAttribute("caja", caja);
@@ -378,12 +385,15 @@ public class PedidoServlet extends HttpServlet {
         }
     }
 
+    /** H4: existe el pedido y, si no eres admin, solo puedes tocar los tuyos. */
     private void validarPropiedadPedido(Usuario u, int idPedido) {
-        if (u != null && !"admin".equalsIgnoreCase(u.getRol())) {
-            Pedido p = pedidoDAO.buscarPorId(idPedido);
-            if (p == null || p.getIdUsuario() != u.getId()) {
-                throw new IllegalStateException("No tienes permiso para modificar este pedido");
-            }
+        Pedido p = pedidoDAO.buscarPorId(idPedido);
+        if (p == null) {
+            throw new IllegalStateException("Ese pedido no existe.");
+        }
+        if (u != null && !"admin".equalsIgnoreCase(u.getRol())
+                && p.getIdUsuario() != u.getId()) {
+            throw new IllegalStateException("Solo puedes ver y modificar tus propios pedidos.");
         }
     }
 
@@ -421,6 +431,18 @@ public class PedidoServlet extends HttpServlet {
             return "No se pudo actualizar el pedido. Puede que ya no esté en ese estado.";
         }
         if (m != null && m.contains("Solo se puede cancelar")) {
+            return m;
+        }
+        if (m != null && (m.contains("propios pedidos") || m.contains("no existe"))) {
+            return m;
+        }
+        if (m != null && m.contains("supera el saldo")) {
+            return "El abono supera el saldo pendiente del pedido.";
+        }
+        if (m != null && m.contains("no admite abonos")) {
+            return "El pedido ya no admite abonos (cancelado o entregado).";
+        }
+        if (m != null && m.contains("ya no puede cancelarse")) {
             return m;
         }
         return "Ocurrió un error. Revisa los datos e inténtalo de nuevo.";
