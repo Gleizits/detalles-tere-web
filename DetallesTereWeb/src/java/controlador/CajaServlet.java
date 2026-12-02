@@ -11,6 +11,7 @@ import javax.servlet.http.HttpServletResponse;
 import dao.CajaDAO;
 import modelo.Caja;
 import modelo.Usuario;
+import util.Sesion;
 
 /**
  * Controlador de Caja. Apertura y cierre manual (ambos roles).
@@ -25,7 +26,7 @@ public class CajaServlet extends HttpServlet {
     protected void doGet(HttpServletRequest req, HttpServletResponse resp)
             throws ServletException, IOException {
 
-        Usuario u = (Usuario) req.getSession().getAttribute("usuario");
+        Usuario u = Sesion.usuario(req);
         Caja abierta = cajaDAO.cajaAbierta(u.getId());
 
         req.setAttribute("titulo", "Caja");
@@ -53,7 +54,7 @@ public class CajaServlet extends HttpServlet {
             throws ServletException, IOException {
         req.setCharacterEncoding("UTF-8");
 
-        Usuario u = (Usuario) req.getSession().getAttribute("usuario");
+        Usuario u = Sesion.usuario(req);
         String accion = req.getParameter("accion");
 
         if ("abrir".equals(accion)) {
