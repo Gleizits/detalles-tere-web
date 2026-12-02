@@ -9,6 +9,7 @@ import javax.servlet.http.HttpServletRequest;
 import javax.servlet.http.HttpServletResponse;
 import javax.servlet.http.HttpSession;
 import modelo.Usuario;
+import util.Sesion;
 
 /** Alta, edición y baja lógica de usuarios para el administrador. */
 @WebServlet(name = "UsuarioServlet", urlPatterns = {"/usuarios"})
@@ -20,7 +21,7 @@ public class UsuarioServlet extends HttpServlet {
     protected void doGet(HttpServletRequest req, HttpServletResponse resp)
             throws ServletException, IOException {
         // Defensa en profundidad: además del filtro de admin (web.xml)
-        if (!esAdministrador(req)) {
+        if (!Sesion.esAdministrador(req)) {
             resp.sendError(HttpServletResponse.SC_FORBIDDEN,
                     "Esta sección requiere permisos de administrador.");
             return;
@@ -47,7 +48,7 @@ public class UsuarioServlet extends HttpServlet {
     @Override
     protected void doPost(HttpServletRequest req, HttpServletResponse resp)
             throws ServletException, IOException {
-        if (!esAdministrador(req)) {
+        if (!Sesion.esAdministrador(req)) {
             resp.sendError(HttpServletResponse.SC_FORBIDDEN,
                     "Esta sección requiere permisos de administrador.");
             return;
@@ -79,11 +80,6 @@ public class UsuarioServlet extends HttpServlet {
         }
     }
 
-    private boolean esAdministrador(HttpServletRequest req) {
-        HttpSession sesion = req.getSession(false);
-        return sesion != null && sesion.getAttribute("usuario") instanceof Usuario
-                && ((Usuario) sesion.getAttribute("usuario")).isAdmin();
-    }
 
     private Usuario leerUsuario(HttpServletRequest req, boolean edicion) {
         Usuario usuario = new Usuario();
@@ -120,7 +116,7 @@ public class UsuarioServlet extends HttpServlet {
     }
 
     private void protegerSesionPropia(HttpServletRequest req, Usuario usuario) {
-        Usuario actual = (Usuario) req.getSession().getAttribute("usuario");
+        Usuario actual = Sesion.usuario(req);
         if (actual.getId() == usuario.getId() && !usuario.isEstado()) {
             throw new IllegalArgumentException("No puedes desactivar tu propio usuario.");
         }
@@ -128,7 +124,7 @@ public class UsuarioServlet extends HttpServlet {
 
     private void actualizarSesionSiCorresponde(HttpServletRequest req, Usuario actualizado) {
         HttpSession session = req.getSession();
-        Usuario actual = (Usuario) session.getAttribute("usuario");
+        Usuario actual = Sesion.usuario(session);
         if (actual.getId() == actualizado.getId()) {
             session.setAttribute("usuario", actualizado);
         }
