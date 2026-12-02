@@ -19,6 +19,7 @@ import modelo.Cliente;
 import modelo.DetalleVenta;
 import modelo.InventarioItem;
 import modelo.Usuario;
+import util.Sesion;
 import modelo.Venta;
 
 /**
@@ -44,7 +45,7 @@ public class VentaServlet extends HttpServlet {
     protected void doGet(HttpServletRequest req, HttpServletResponse resp)
             throws ServletException, IOException {
 
-        Usuario u = (Usuario) req.getSession().getAttribute("usuario");
+        Usuario u = Sesion.usuario(req);
         Caja caja = cajaDAO.cajaAbierta(u.getId());
 
         String q = req.getParameter("q");
@@ -96,7 +97,7 @@ public class VentaServlet extends HttpServlet {
 
         req.setCharacterEncoding("UTF-8");
         HttpSession sesion = req.getSession();
-        Usuario u = (Usuario) sesion.getAttribute("usuario");
+        Usuario u = Sesion.usuario(sesion);
         String accion = valor(req, "accion");
 
         try {
