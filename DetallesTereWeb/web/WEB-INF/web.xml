@@ -58,7 +58,9 @@
         <session-timeout>30</session-timeout>
         <cookie-config>
             <http-only>true</http-only>
-            <!-- En producción con HTTPS habilitar <secure>true</secure> -->
+            <!-- H3 (auditoría): con HTTPS en 8443 la sesión solo viaja por
+                 TLS; los navegadores aceptan cookie Secure en localhost -->
+            <secure>true</secure>
         </cookie-config>
         <tracking-mode>COOKIE</tracking-mode>
     </session-config>
