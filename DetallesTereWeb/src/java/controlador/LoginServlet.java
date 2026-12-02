@@ -9,6 +9,7 @@ import javax.servlet.http.HttpServletRequest;
 import javax.servlet.http.HttpServletResponse;
 import javax.servlet.http.HttpSession;
 import modelo.Usuario;
+import util.Sesion;
 import dao.UsuarioDAO;
 import filtro.CsrfFilter;
 
@@ -55,7 +56,7 @@ public class LoginServlet extends HttpServlet {
             throws ServletException, IOException {
         // Si ya tiene sesión, ir al panel
         HttpSession sesion = req.getSession(false);
-        if (sesion != null && sesion.getAttribute("usuario") instanceof Usuario) {
+        if (Sesion.usuario(sesion) != null) {
             resp.sendRedirect(req.getContextPath() + "/panel");
             return;
         }
