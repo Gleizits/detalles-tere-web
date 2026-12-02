@@ -11,6 +11,7 @@ import javax.servlet.http.HttpServletRequest;
 import javax.servlet.http.HttpServletResponse;
 import javax.servlet.http.HttpSession;
 import modelo.Usuario;
+import util.Sesion;
 
 /**
  * Restringe a administradores los módulos con costos y configuración.
@@ -53,8 +54,7 @@ public class RequiereAdministradorFilter implements Filter {
         private final Usuario usuario;
 
         private HttpSessionUser(HttpSession session) {
-            this.usuario = session == null
-                    ? null : (Usuario) session.getAttribute("usuario");
+            this.usuario = Sesion.usuario(session);
         }
 
         private boolean isAdmin() {
