@@ -18,6 +18,7 @@ import modelo.IngresoLinea;
 import modelo.InventarioItem;
 import modelo.Proveedor;
 import modelo.Usuario;
+import util.Sesion;
 
 /** Captura ingresos administrativos y sus líneas de inventario. */
 @WebServlet(name = "IngresoServlet", urlPatterns = {"/ingresos"})
@@ -33,7 +34,7 @@ public class IngresoServlet extends HttpServlet {
     protected void doGet(HttpServletRequest req, HttpServletResponse resp)
             throws ServletException, IOException {
         // Defensa en profundidad: además del filtro de admin (web.xml)
-        if (!esAdministrador(req)) {
+        if (!Sesion.esAdministrador(req)) {
             resp.sendError(HttpServletResponse.SC_FORBIDDEN,
                     "Esta sección requiere permisos de administrador.");
             return;
@@ -45,7 +46,7 @@ public class IngresoServlet extends HttpServlet {
     @Override
     protected void doPost(HttpServletRequest req, HttpServletResponse resp)
             throws ServletException, IOException {
-        if (!esAdministrador(req)) {
+        if (!Sesion.esAdministrador(req)) {
             resp.sendError(HttpServletResponse.SC_FORBIDDEN,
                     "Esta sección requiere permisos de administrador.");
             return;
@@ -74,11 +75,6 @@ public class IngresoServlet extends HttpServlet {
         }
     }
 
-    private boolean esAdministrador(HttpServletRequest req) {
-        javax.servlet.http.HttpSession sesion = req.getSession(false);
-        return sesion != null && sesion.getAttribute("usuario") instanceof Usuario
-                && ((Usuario) sesion.getAttribute("usuario")).isAdmin();
-    }
 
     private void crearProveedor(HttpServletRequest req) {
         String nombre = textoObligatorio(req.getParameter("nombreProveedor"), 50,
@@ -89,7 +85,7 @@ public class IngresoServlet extends HttpServlet {
     }
 
     private void registrarIngreso(HttpServletRequest req) {
-        Usuario usuario = (Usuario) req.getSession().getAttribute("usuario");
+        Usuario usuario = Sesion.usuario(req);
         int idProveedor = entero(req.getParameter("idProveedor"),
                 "Selecciona un proveedor.");
         LocalDate fecha = fecha(req.getParameter("fechaIngreso"));
