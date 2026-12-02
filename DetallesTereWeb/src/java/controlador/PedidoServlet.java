@@ -19,6 +19,7 @@ import modelo.DetalleVenta;
 import modelo.InventarioItem;
 import modelo.Pedido;
 import modelo.Usuario;
+import util.Sesion;
 
 /**
  * Controlador de Pedidos Reservados.
@@ -47,7 +48,7 @@ public class PedidoServlet extends HttpServlet {
     protected void doGet(HttpServletRequest req, HttpServletResponse resp)
             throws ServletException, IOException {
 
-        Usuario u = (Usuario) req.getSession().getAttribute("usuario");
+        Usuario u = Sesion.usuario(req);
 
         // Mensaje flash
         String mensaje = (String) req.getSession().getAttribute(K_MENSAJE);
@@ -74,7 +75,7 @@ public class PedidoServlet extends HttpServlet {
     private void mostrarLista(HttpServletRequest req, HttpServletResponse resp)
             throws ServletException, IOException {
         String q = req.getParameter("q");
-        Usuario u = (Usuario) req.getSession().getAttribute("usuario");
+        Usuario u = Sesion.usuario(req);
         Integer idUsuario = (u != null && "admin".equalsIgnoreCase(u.getRol())) ? null : (u != null ? u.getId() : null);
         List<Pedido> pedidos = pedidoDAO.listar(q, idUsuario);
         req.setAttribute("titulo", "Pedidos reservados");
@@ -119,7 +120,7 @@ public class PedidoServlet extends HttpServlet {
             resp.sendRedirect(req.getContextPath() + "/pedidos");
             return;
         }
-        Usuario usuario = (Usuario) req.getSession().getAttribute("usuario");
+        Usuario usuario = Sesion.usuario(req);
         Pedido p = pedidoDAO.buscarPorId(id);
         if (p == null) {
             ok(req.getSession(), "Ese pedido no existe.", true);
@@ -147,7 +148,7 @@ public class PedidoServlet extends HttpServlet {
             throws ServletException, IOException {
         req.setCharacterEncoding("UTF-8");
         HttpSession sesion = req.getSession();
-        Usuario u = (Usuario) sesion.getAttribute("usuario");
+        Usuario u = Sesion.usuario(sesion);
         String accion = valor(req, "accion");
         String destino = req.getContextPath() + "/pedidos";
 
