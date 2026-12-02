@@ -23,7 +23,7 @@ regeneran o son locales:
    DetallesTereWeb/nbproject/    configuración NetBeans (sin /private)
    DetallesTereWeb/db/           scripts SQL 01 → 04
    DetallesTereWeb/herramientas/lib/   servlet-api.jar y jsp-api.jar (compilación)
-   EXPORTAR.md / Requerimientos/
+   EXPORTAR.md / SEGURIDAD.md / ARQUITECTURA.md / Requerimientos/
 
 ❌ Excluir
    DetallesTereWeb/build/  y  DetallesTereWeb/dist/   (se regeneran con Ant)
