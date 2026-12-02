@@ -1,0 +1,106 @@
+<mxfile host="app.diagrams.net" modified="2026-11-23T08:45:00.000Z" agent="DeepSeek Harness" version="24.4.0" etag="detalles-tere-secuencia-ingreso" type="device">
+  <diagram name="Secuencia - Ingreso Mercadería" id="secuencia-ingreso">
+    <mxGraphModel dx="1640" dy="805" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1640" pageHeight="805" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+
+        <!-- Participantes -->
+        <mxCell id="admin" parent="1" value="Administrador" vertex="1" style="shape=actor;html=1;whiteSpace=wrap;fillColor=#ffffff;strokeColor=#000000;strokeWidth=2;aspect=fixed;" x="80" y="120" width="120" height="120">
+          <mxGeometry x="80" y="120" width="120" height="120" as="geometry" />
+        </mxCell>
+        <mxCell id="sistema" parent="1" value="Sistema DetallesTereWeb" vertex="1" style="rounded=1;html=1;whiteSpace=wrap;fillColor=#e8f5e9;strokeColor=#1b5e20;strokeWidth=2;fontSize=13;" x="400" y="100" width="260" height="50">
+          <mxGeometry x="400" y="100" width="260" height="50" as="geometry" />
+        </mxCell>
+        <mxCell id="bd" parent="1" value="Base de datos" vertex="1" style="cylinder;html=1;whiteSpace=wrap;fillColor=#fff3e0;strokeColor=#e65100;strokeWidth=2;fontSize=13;" x="760" y="100" width="180" height="50">
+          <mxGeometry x="760" y="100" width="180" height="50" as="geometry" />
+        </mxCell>
+
+        <!-- Líneas de vida -->
+        <mxCell id="life-admin" parent="1" edge="1" style="dashed=1;endArrow=none;html=1;strokeColor=#666666;" source="admin" target="admin">
+          <mxGeometry x="140" y="240" width="0" height="560" relative="1" as="geometry">
+            <Array y="560" as="points">
+              <mxPoint x="140" y="800" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="life-sistema" parent="1" edge="1" style="dashed=1;endArrow=none;html=1;strokeColor=#666666;" source="sistema" target="sistema">
+          <mxGeometry x="530" y="150" width="0" height="560" relative="1" as="geometry">
+            <Array y="560" as="points">
+              <mxPoint x="530" y="710" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="life-bd" parent="1" edge="1" style="dashed=1;endArrow=none;html=1;strokeColor=#666666;" source="bd" target="bd">
+          <mxGeometry x="850" y="150" width="0" height="560" relative="1" as="geometry">
+            <Array y="560" as="points">
+              <mxPoint x="850" y="710" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+
+        <!-- Mensajes -->
+        <mxCell id="m1" parent="1" value="1. Abrir módulo de Ingresos" edge="1" style="endArrow=classic;html=1;fontSize=11;exitX=0.5;exitY=1;entryX=0.5;entryY=0;" source="admin" target="sistema">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="140" y="240" as="sourcePoint" />
+            <mxPoint x="530" y="260" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="m2" parent="1" value="2. ¿Proveedor nuevo?" edge="1" style="endArrow=classic;html=1;fontSize=11;exitX=0.5;exitY=1;entryX=0.5;entryY=0;" source="sistema" target="bd">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="530" y="260" as="sourcePoint" />
+            <mxPoint x="850" y="280" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="m2r" parent="1" value="3. Datos proveedor" edge="1" style="endArrow=classic;html=1;dashed=1;fontSize=11;exitX=0.5;exitY=0;entryX=0.5;entryY=1;" source="bd" target="sistema">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="850" y="320" as="sourcePoint" />
+            <mxPoint x="530" y="340" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="m3" parent="1" value="4. Registrar proveedor (nombre, teléfono)" edge="1" style="endArrow=classic;html=1;fontSize=11;exitX=0.5;exitY=1;entryX=0.5;entryY=0;" source="admin" target="sistema">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="140" y="360" as="sourcePoint" />
+            <mxPoint x="530" y="380" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="m4" parent="1" value="5. Guardar proveedor" edge="1" style="endArrow=classic;html=1;fontSize=11;exitX=0.5;exitY=1;entryX=0.5;entryY=0;" source="sistema" target="bd">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="530" y="380" as="sourcePoint" />
+            <mxPoint x="850" y="400" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="m5" parent="1" value="6. Seleccionar proveedor y fecha" edge="1" style="endArrow=classic;html=1;fontSize=11;exitX=0.5;exitY=1;entryX=0.5;entryY=0;" source="admin" target="sistema">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="140" y="440" as="sourcePoint" />
+            <mxPoint x="530" y="460" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="m6" parent="1" value="7. Agregar líneas: artículo, cantidad, precio" edge="1" style="endArrow=classic;html=1;fontSize=11;exitX=0.5;exitY=1;entryX=0.5;entryY=0;" source="admin" target="sistema">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="140" y="500" as="sourcePoint" />
+            <mxPoint x="530" y="520" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="m7" parent="1" value="8. Validar datos y registrar ingreso (transacción)" edge="1" style="endArrow=classic;html=1;fontSize=11;exitX=0.5;exitY=1;entryX=0.5;entryY=0;" source="sistema" target="bd">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="530" y="520" as="sourcePoint" />
+            <mxPoint x="850" y="540" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="m8" parent="1" value="9. Actualizar stock y precio de compra" edge="1" style="endArrow=classic;html=1;fontSize=11;exitX=0.5;exitY=1;entryX=0.5;entryY=0;" source="sistema" target="bd">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="530" y="580" as="sourcePoint" />
+            <mxPoint x="850" y="600" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="m9" parent="1" value="10. Mostrar confirmación" edge="1" style="endArrow=classic;html=1;dashed=1;fontSize=11;exitX=0.5;exitY=0;entryX=0.5;entryY=1;" source="sistema" target="admin">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="530" y="620" as="sourcePoint" />
+            <mxPoint x="140" y="640" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>
