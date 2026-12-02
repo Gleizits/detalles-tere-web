@@ -10,7 +10,7 @@ import javax.servlet.ServletResponse;
 import javax.servlet.http.HttpServletRequest;
 import javax.servlet.http.HttpServletResponse;
 import javax.servlet.http.HttpSession;
-import modelo.Usuario;
+import util.Sesion;
 
 /**
  * Filtro de autenticación. Protege todas las rutas salvo /login, /error
@@ -53,7 +53,7 @@ public class AutenticacionFilter implements Filter {
 
     private boolean estaAutenticado(HttpServletRequest http) {
         HttpSession sesion = http.getSession(false);
-        return sesion != null && sesion.getAttribute("usuario") instanceof Usuario;
+        return Sesion.usuario(sesion) != null;
     }
 
     @Override
