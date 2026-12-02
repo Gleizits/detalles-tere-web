@@ -8,6 +8,7 @@ import javax.servlet.http.HttpServlet;
 import javax.servlet.http.HttpServletRequest;
 import javax.servlet.http.HttpServletResponse;
 import modelo.Usuario;
+import util.Sesion;
 
 /**
  * Panel de inicio (dashboard). Saludo según el momento del día.
@@ -20,7 +21,7 @@ public class PanelServlet extends HttpServlet {
     protected void doGet(HttpServletRequest req, HttpServletResponse resp)
             throws ServletException, IOException {
 
-        Usuario u = (Usuario) req.getSession().getAttribute("usuario");
+        Usuario u = Sesion.usuario(req);
         req.setAttribute("titulo", "Inicio");
         req.setAttribute("saludo", saludoPorHorario());
         req.setAttribute("usuario", u);
