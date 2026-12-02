@@ -1,0 +1,39 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1640" height="900" style="background:#ffffff; font-family:Segoe UI, sans-serif;">
+    <rect width="100%" height="100%" fill="#ffffff"/>
+    <text x="20" y="35" font-size="20" font-weight="bold" fill="#1a237e">Diagrama de Secuencia — Caja (Apertura y Cierre)</text>
+    <text x="20" y="60" font-size="12" fill="#666">Proyecto DetallesTereWeb · Diagrama de Secuencia UML</text><circle cx="155" cy="160" r="20" fill="#fff" stroke="#000" stroke-width="2"/>
+              <line x1="155" y1="180" x2="155" y2="220" stroke="#000" stroke-width="2"/>
+              <line x1="117.5" y1="180" x2="192.5" y2="180" stroke="#000" stroke-width="2"/>
+              <line x1="117.5" y1="220" x2="117.5" y2="240" stroke="#000" stroke-width="2"/>
+              <line x1="192.5" y1="220" x2="192.5" y2="240" stroke="#000" stroke-width="2"/>
+              <text x="155" y="256" font-size="11" fill="#222" text-anchor="middle">Empleado / Administrador</text><rect x="400" y="100" width="260" height="50" rx="8" ry="8" fill="#e8f5e9" stroke="#1b5e20" stroke-width="2"/><text x="530" y="129.33333333333334" font-size="13" fill="#222" text-anchor="middle" dominant-baseline="middle">Sistema DetallesTereWeb</text><ellipse cx="850" cy="112.5" rx="90" ry="8.333333333333334" fill="#fff3e0" stroke="#e65100" stroke-width="2"/>
+              <path d="M 760,112.5 Q 850,100 940,112.5 Q 850,125 760,112.5 Z" fill="none" stroke="#e65100" stroke-width="2"/>
+              <ellipse cx="850" cy="137.5" rx="90" ry="8.333333333333334" fill="#fff3e0" stroke="#e65100" stroke-width="2"/>
+              <line x1="760" y1="112.5" x2="760" y2="137.5" stroke="#e65100" stroke-width="2"/>
+              <line x1="940" y1="112.5" x2="940" y2="137.5" stroke="#e65100" stroke-width="2"/><text x="850" y="129" font-size="10" fill="#222" text-anchor="middle" dominant-baseline="middle">Base de datos</text><defs><marker id="arrow-m1" markerWidth="10" markerHeight="10" refX="9" refY="5" orient="auto" markerUnits="strokeWidth">
+      <polygon points="0,0 10,5 0,10" fill="#000000"/>
+    </marker></defs><path d="M 155,240 L 155,240 L 530,260 L 530,260" fill="none" stroke="#000000" stroke-width="2" stroke-dasharray="none" marker-end="url(#arrow-m1)"/><text x="342.5" y="244" font-size="9" fill="#555" text-anchor="middle">1. Abrir módulo de Caja</text><defs><marker id="arrow-m2" markerWidth="10" markerHeight="10" refX="9" refY="5" orient="auto" markerUnits="strokeWidth">
+      <polygon points="0,0 10,5 0,10" fill="#000000"/>
+    </marker></defs><path d="M 530,260 L 530,260 L 850,280 L 850,280" fill="none" stroke="#000000" stroke-width="2" stroke-dasharray="none" marker-end="url(#arrow-m2)"/><text x="690" y="264" font-size="9" fill="#555" text-anchor="middle">2. ¿Caja abierta?</text><defs><marker id="arrow-m2r" markerWidth="10" markerHeight="10" refX="9" refY="5" orient="auto" markerUnits="strokeWidth">
+      <polygon points="0,0 10,5 0,10" fill="#000000"/>
+    </marker></defs><path d="M 850,320 L 850,320 L 530,340 L 530,340" fill="none" stroke="#000000" stroke-width="2" stroke-dasharray="4,4" marker-end="url(#arrow-m2r)"/><text x="690" y="324" font-size="9" fill="#555" text-anchor="middle">3. Estado de caja</text><defs><marker id="arrow-m3" markerWidth="10" markerHeight="10" refX="9" refY="5" orient="auto" markerUnits="strokeWidth">
+      <polygon points="0,0 10,5 0,10" fill="#000000"/>
+    </marker></defs><path d="M 155,360 L 155,360 L 530,380 L 530,380" fill="none" stroke="#000000" stroke-width="2" stroke-dasharray="none" marker-end="url(#arrow-m3)"/><text x="342.5" y="364" font-size="9" fill="#555" text-anchor="middle">4. Ingresar monto inicial</text><defs><marker id="arrow-m4" markerWidth="10" markerHeight="10" refX="9" refY="5" orient="auto" markerUnits="strokeWidth">
+      <polygon points="0,0 10,5 0,10" fill="#000000"/>
+    </marker></defs><path d="M 530,380 L 530,380 L 850,400 L 850,400" fill="none" stroke="#000000" stroke-width="2" stroke-dasharray="none" marker-end="url(#arrow-m4)"/><text x="690" y="384" font-size="9" fill="#555" text-anchor="middle">5. ¿Monto válido?</text><defs><marker id="arrow-m5" markerWidth="10" markerHeight="10" refX="9" refY="5" orient="auto" markerUnits="strokeWidth">
+      <polygon points="0,0 10,5 0,10" fill="#000000"/>
+    </marker></defs><path d="M 530,460 L 530,460 L 850,480 L 850,480" fill="none" stroke="#000000" stroke-width="2" stroke-dasharray="none" marker-end="url(#arrow-m5)"/><text x="690" y="464" font-size="9" fill="#555" text-anchor="middle">6. Abrir caja (monto inicial)</text><defs><marker id="arrow-m6" markerWidth="10" markerHeight="10" refX="9" refY="5" orient="auto" markerUnits="strokeWidth">
+      <polygon points="0,0 10,5 0,10" fill="#000000"/>
+    </marker></defs><path d="M 530,480 L 530,480 L 155,500 L 155,500" fill="none" stroke="#000000" stroke-width="2" stroke-dasharray="4,4" marker-end="url(#arrow-m6)"/><text x="342.5" y="484" font-size="9" fill="#555" text-anchor="middle">7. Mostrar monto inicial, ventas y esperado</text><defs><marker id="arrow-m7" markerWidth="10" markerHeight="10" refX="9" refY="5" orient="auto" markerUnits="strokeWidth">
+      <polygon points="0,0 10,5 0,10" fill="#000000"/>
+    </marker></defs><path d="M 155,540 L 155,540 L 530,560 L 530,560" fill="none" stroke="#000000" stroke-width="2" stroke-dasharray="none" marker-end="url(#arrow-m7)"/><text x="342.5" y="544" font-size="9" fill="#555" text-anchor="middle">8. Contar efectivo y cerrar caja</text><defs><marker id="arrow-m8" markerWidth="10" markerHeight="10" refX="9" refY="5" orient="auto" markerUnits="strokeWidth">
+      <polygon points="0,0 10,5 0,10" fill="#000000"/>
+    </marker></defs><path d="M 530,560 L 530,560 L 850,580 L 850,580" fill="none" stroke="#000000" stroke-width="2" stroke-dasharray="none" marker-end="url(#arrow-m8)"/><text x="690" y="564" font-size="9" fill="#555" text-anchor="middle">9. Calcular esperado = inicial + ventas</text><defs><marker id="arrow-m9" markerWidth="10" markerHeight="10" refX="9" refY="5" orient="auto" markerUnits="strokeWidth">
+      <polygon points="0,0 10,5 0,10" fill="#000000"/>
+    </marker></defs><path d="M 530,620 L 530,620 L 850,640 L 850,640" fill="none" stroke="#000000" stroke-width="2" stroke-dasharray="none" marker-end="url(#arrow-m9)"/><text x="690" y="624" font-size="9" fill="#555" text-anchor="middle">10. ¿Hay diferencia?</text><defs><marker id="arrow-m10" markerWidth="10" markerHeight="10" refX="9" refY="5" orient="auto" markerUnits="strokeWidth">
+      <polygon points="0,0 10,5 0,10" fill="#000000"/>
+    </marker></defs><path d="M 530,660 L 530,660 L 155,680 L 155,680" fill="none" stroke="#000000" stroke-width="2" stroke-dasharray="4,4" marker-end="url(#arrow-m10)"/><text x="342.5" y="664" font-size="9" fill="#555" text-anchor="middle">11. Mostrar diferencia (sobre/faltante)</text><defs><marker id="arrow-m11" markerWidth="10" markerHeight="10" refX="9" refY="5" orient="auto" markerUnits="strokeWidth">
+      <polygon points="0,0 10,5 0,10" fill="#000000"/>
+    </marker></defs><path d="M 530,700 L 530,700 L 850,720 L 850,720" fill="none" stroke="#000000" stroke-width="2" stroke-dasharray="none" marker-end="url(#arrow-m11)"/><text x="690" y="704" font-size="9" fill="#555" text-anchor="middle">12. Registrar cierre de caja</text><defs><marker id="arrow-m12" markerWidth="10" markerHeight="10" refX="9" refY="5" orient="auto" markerUnits="strokeWidth">
+      <polygon points="0,0 10,5 0,10" fill="#000000"/>
+    </marker></defs><path d="M 530,720 L 530,720 L 155,740 L 155,740" fill="none" stroke="#000000" stroke-width="2" stroke-dasharray="4,4" marker-end="url(#arrow-m12)"/><text x="342.5" y="724" font-size="9" fill="#555" text-anchor="middle">13. Confirmación cierre</text></svg>
