@@ -10,10 +10,9 @@ import javax.servlet.annotation.WebServlet;
 import javax.servlet.http.HttpServlet;
 import javax.servlet.http.HttpServletRequest;
 import javax.servlet.http.HttpServletResponse;
-import javax.servlet.http.HttpSession;
 import modelo.ReporteResumen;
-import modelo.Usuario;
 import util.ReportePdf;
+import util.Sesion;
 
 /** Presenta y exporta los reportes diario y mensual para administradores. */
 @WebServlet(name = "ReporteServlet", urlPatterns = {"/reportes"})
@@ -25,7 +24,7 @@ public class ReporteServlet extends HttpServlet {
     protected void doGet(HttpServletRequest req, HttpServletResponse resp)
             throws ServletException, IOException {
         // Defensa en profundidad: además del filtro de admin (web.xml)
-        if (!esAdministrador(req)) {
+        if (!Sesion.esAdministrador(req)) {
             resp.sendError(HttpServletResponse.SC_FORBIDDEN,
                     "Esta sección requiere permisos de administrador.");
             return;
@@ -55,11 +54,6 @@ public class ReporteServlet extends HttpServlet {
         }
     }
 
-    private boolean esAdministrador(HttpServletRequest req) {
-        HttpSession sesion = req.getSession(false);
-        return sesion != null && sesion.getAttribute("usuario") instanceof Usuario
-                && ((Usuario) sesion.getAttribute("usuario")).isAdmin();
-    }
 
     private Periodo periodo(HttpServletRequest req) {
         String tipo = "mes".equals(req.getParameter("tipo")) ? "mes" : "dia";
