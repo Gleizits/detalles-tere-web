@@ -1,7 +1,8 @@
-# EXPORTAR — llevar el proyecto a otra PC en un .zip
+# EXPORTAR — llevar el proyecto a una PC nueva en un .zip
 
-Guía para copiar **DetallesTereWeb** a otra computadora **sin containers ni
-Docker**: solo ZIP + SQL Server 2019 + XAMPP (Tomcat 8.5) + JDK, con los
+Guía para copiar **DetallesTereWeb** a una PC nueva **sin containers ni
+Docker**: solo ZIP + SQL Server 2019 Developer Edition (local) + XAMPP
+(Tomcat 8.5) + JDK, con los
 **mismos puertos** (8080 web, 8443 HTTPS, 1433 SQL Server) que se usan en la
 PC de desarrollo.
 
@@ -19,7 +20,7 @@ regeneran o son locales:
    DetallesTereWeb/nbproject/    configuración NetBeans (sin /private)
    DetallesTereWeb/db/           scripts SQL 01 → 04
    DetallesTereWeb/herramientas/lib/   servlet-api.jar y jsp-api.jar (compilación)
-   README.md / EXPORTAR.md / Requerimientos/
+   EXPORTAR.md / Requerimientos/
 
 ❌ Excluir
    DetallesTereWeb/build/  y  DetallesTereWeb/dist/   (se regeneran con Ant)
@@ -38,7 +39,7 @@ regeneran o son locales:
 
 | Componente | Versión | Notas |
 |---|---|---|
-| SQL Server 2019 | Developer / Express / Standard | Puerto **1433**, autenticación mixta |
+| SQL Server 2019 **Developer Edition** | instalación local (la misma PC) | Puerto **1433**, autenticación mixta |
 | XAMPP (Tomcat) | 8.5 (el que trae XAMPP) | Puerto **8080** (HTTP) y **8443** (HTTPS) |
 | JDK | 21 o superior para compilar · 25 recomendado para ejecutar | `mssql-jdbc 12.8` exige Java 11+; el proyecto compila con `javac.source/target=21` |
 | NetBeans *o* Apache Ant | cualquiera de los dos | para generar el WAR (paso 5) |
@@ -59,10 +60,10 @@ ya viene en `DetallesTereWeb/web/WEB-INF/lib/` y Tomcat lo carga desde ahí.
 3. En SSMS: clic derecho al servidor → *Properties → Security →
    Server authentication*: **SQL Server and Windows Authentication mode**.
 
-### 3.2 Usuario de base de datos (la otra PC no tiene `sa`)
+### 3.2 Usuario de base de datos
 
-La PC destino **no** tiene configurada la cuenta `sa`. Elige **una** de estas
-dos opciones:
+En una instalación local nueva normalmente **no** está configurada la cuenta
+`sa`. Elige **una** de estas dos opciones:
 
 **Opción A — crear un login dedicado (recomendada):** ejecutar en SSMS
 (con una cuenta que sí tenga permisos, p. ej. la del dueño de la instancia):
@@ -137,7 +138,8 @@ Ajustar:
 - `DB_USER` / `DB_PASSWORD` = el login creado en el paso 3.2.
 - `JRE_HOME` = carpeta del JDK **21+** instalado (el `java` del PATH en muchas
   PCs es el 1.8 y Tomcat fallaría al arrancar el JDBC).
-- Si SQL Server está en **otra máquina**, cambiar `localhost` por su IP en `DB_URL`.
+- SQL Server corre en la **misma PC** (Developer Edition local): `DB_URL`
+  apunta a `localhost:1433` y no debe cambiarse.
 
 `web/META-INF/context.xml` **no se toca**: ya referencia esas tres propiedades.
 
@@ -234,7 +236,7 @@ guía se asume **8080** como en el desarrollo.
 
 ```
 1. Descomprimir el .zip en, p. ej., C:\proyectos\detalles-tere-web
-2. Instalar XAMPP (Tomcat) + JDK 21/25 + SQL Server 2019
+2. Instalar XAMPP (Tomcat) + JDK 21/25 + SQL Server 2019 Developer Edition
 3. Habilitar TCP/IP 1433 + autenticación mixta (reiniciar SQL Server)
 4. Crear login de BD (detallestere) y ejecutar db/01 → 02 → 03 → 04
 5. Crear C:\xampp\tomcat\bin\setenv.bat con JRE_HOME y DB_URL/DB_USER/DB_PASSWORD
