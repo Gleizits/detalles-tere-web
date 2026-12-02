@@ -1,0 +1,298 @@
+<mxfile host="app.diagrams.net" modified="2026-11-22T18:50:00.000Z" agent="DeepSeek Harness" version="24.4.0" etag="detalles-tere-secuencia-venta" type="device">
+  <diagram name="Diagrama de Secuencia - Venta" id="secuencia-venta">
+    <mxGraphModel dx="1422" dy="805" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1422" pageHeight="805" math="0" shadow="1">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+
+        <!-- Actores y objetos (participantes) -->
+        <mxCell id="cajero" parent="1" value="Cajero" vertex="1" style="shape=actor;html=1;whiteSpace=wrap;fillColor=#fff;strokeColor=#000;strokeWidth=2;" x="60" y="80" width="80" height="60">
+          <mxGeometry x="60" y="80" width="80" height="60" as="geometry" />
+        </mxCell>
+        <mxCell id="cliente" parent="1" value="Cliente" vertex="1" style="shape=actor;html=1;whiteSpace=wrap;fillColor=#fff;strokeColor=#000;strokeWidth=2;" x="260" y="80" width="80" height="60">
+          <mxGeometry x="260" y="80" width="80" height="60" as="geometry" />
+        </mxCell>
+        <mxCell id="ui" parent="1" value="Interfaz de Venta (JSP)" vertex="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#e3f2fd;strokeColor=#1565c0;strokeWidth=2;fontSize=11;" x="460" y="60" width="160" height="40">
+          <mxGeometry x="460" y="60" width="160" height="40" as="geometry" />
+        </mxCell>
+        <mxCell id="servicio" parent="1" value="Servicio de Venta" vertex="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#e3f2fd;strokeColor=#1565c0;strokeWidth=2;fontSize=11;" x="660" y="60" width="140" height="40">
+          <mxGeometry x="660" y="60" width="140" height="40" as="geometry" />
+        </mxCell>
+        <mxCell id="repo-venta" parent="1" value="VentaRepository" vertex="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#e8f5e9;strokeColor=#1b5e20;strokeWidth=2;fontSize=11;" x="840" y="60" width="140" height="40">
+          <mxGeometry x="840" y="60" width="140" height="40" as="geometry" />
+        </mxCell>
+        <mxCell id="repo-prod" parent="1" value="ProductoRepository" vertex="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#e8f5e9;strokeColor=#1b5e20;strokeWidth=2;fontSize=11;" x="1020" y="60" width="160" height="40">
+          <mxGeometry x="1020" y="60" width="160" height="40" as="geometry" />
+        </mxCell>
+        <mxCell id="repo-caja" parent="1" value="CajaRepository" vertex="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#e8f5e9;strokeColor=#1b5e20;strokeWidth=2;fontSize=11;" x="1220" y="60" width="140" height="40">
+          <mxGeometry x="1220" y="60" width="140" height="40" as="geometry" />
+        </mxCell>
+        <mxCell id="db" parent="1" value="Base de Datos (SQL Server)" vertex="1" style="cylinder;html=1;whiteSpace=wrap;fillColor=#fff3e0;strokeColor=#e65100;strokeWidth=2;fontSize=11;" x="1400" y="60" width="140" height="40">
+          <mxGeometry x="1400" y="60" width="140" height="40" as="geometry" />
+        </mxCell>
+
+        <!-- Líneas de vida -->
+        <mxCell id="life-cajero" parent="1" edge="1" style="dashed=1;endArrow=none;html=1;strokeColor=#666;" source="cajero" target="cajero">
+          <mxGeometry x="100" y="140" width="0" height="560" relative="1" as="geometry">
+            <Array y="560" as="points">
+              <mxPoint x="100" y="700" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="life-cliente" parent="1" edge="1" style="dashed=1;endArrow=none;html=1;strokeColor=#666;" source="cliente" target="cliente">
+          <mxGeometry x="300" y="140" width="0" height="560" relative="1" as="geometry">
+            <Array y="560" as="points">
+              <mxPoint x="300" y="700" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="life-ui" parent="1" edge="1" style="dashed=1;endArrow=none;html=1;strokeColor=#666;" source="ui" target="ui">
+          <mxGeometry x="540" y="100" width="0" height="560" relative="1" as="geometry">
+            <Array y="560" as="points">
+              <mxPoint x="540" y="660" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="life-servicio" parent="1" edge="1" style="dashed=1;endArrow=none;html=1;strokeColor=#666;" source="servicio" target="servicio">
+          <mxGeometry x="730" y="100" width="0" height="560" relative="1" as="geometry">
+            <Array y="560" as="points">
+              <mxPoint x="730" y="660" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="life-repo-venta" parent="1" edge="1" style="dashed=1;endArrow=none;html=1;strokeColor=#666;" source="repo-venta" target="repo-venta">
+          <mxGeometry x="910" y="100" width="0" height="560" relative="1" as="geometry">
+            <Array y="560" as="points">
+              <mxPoint x="910" y="660" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="life-repo-prod" parent="1" edge="1" style="dashed=1;endArrow=none;html=1;strokeColor=#666;" source="repo-prod" target="repo-prod">
+          <mxGeometry x="1100" y="100" width="0" height="560" relative="1" as="geometry">
+            <Array y="560" as="points">
+              <mxPoint x="1100" y="660" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="life-repo-caja" parent="1" edge="1" style="dashed=1;endArrow=none;html=1;strokeColor=#666;" source="repo-caja" target="repo-caja">
+          <mxGeometry x="1290" y="100" width="0" height="560" relative="1" as="geometry">
+            <Array y="560" as="points">
+              <mxPoint x="1290" y="660" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="life-db" parent="1" edge="1" style="dashed=1;endArrow=none;html=1;strokeColor=#666;" source="db" target="db">
+          <mxGeometry x="1470" y="100" width="0" height="560" relative="1" as="geometry">
+            <Array y="560" as="points">
+              <mxPoint x="1470" y="660" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+
+        <!-- Mensajes de la secuencia -->
+        <mxCell id="m1" parent="1" value="1. Inicia sesión / abre venta" edge="1" style="endArrow=classic;html=1;fontSize=10;exitX=0.5;exitY=1;entryX=0.5;entryY=0;" source="cajero" target="ui">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="100" y="140" as="sourcePoint" />
+            <mxPoint x="540" y="100" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="m2" parent="1" value="2. Autenticar y obtener rol" edge="1" style="endArrow=classic;html=1;fontSize=10;exitX=0.5;exitY=1;entryX=0.5;entryY=0;" source="ui" target="servicio">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="540" y="100" as="sourcePoint" />
+            <mxPoint x="730" y="100" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="m3" parent="1" value="3. Consultar usuario y rol" edge="1" style="endArrow=classic;html=1;fontSize=10;exitX=0.5;exitY=1;entryX=0.5;entryY=0;" source="servicio" target="repo-venta">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="730" y="100" as="sourcePoint" />
+            <mxPoint x="910" y="100" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="m4" parent="1" value="4. SELECT FROM USUARIO" edge="1" style="endArrow=classic;html=1;fontSize=10;exitX=0.5;exitY=1;entryX=0.5;entryY=0;" source="repo-venta" target="db">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="910" y="100" as="sourcePoint" />
+            <mxPoint x="1470" y="100" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="m4r" parent="1" value="5. Datos de usuario" edge="1" style="endArrow=classic;html=1;dashed=1;fontSize=10;exitX=0.5;exitY=0;entryX=0.5;entryY=1;" source="db" target="repo-venta">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="1470" y="140" as="sourcePoint" />
+            <mxPoint x="910" y="140" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="m5" parent="1" value="6. Resultado de autenticación" edge="1" style="endArrow=classic;html=1;dashed=1;fontSize=10;exitX=0.5;exitY=0;entryX=0.5;entryY=1;" source="servicio" target="ui">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="730" y="140" as="sourcePoint" />
+            <mxPoint x="540" y="140" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="m6" parent="1" value="7. Pantalla de venta lista" edge="1" style="endArrow=classic;html=1;dashed=1;fontSize=10;exitX=0.5;exitY=0;entryX=0.5;entryY=1;" source="ui" target="cajero">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="540" y="140" as="sourcePoint" />
+            <mxPoint x="100" y="140" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+
+        <mxCell id="m7" parent="1" value="8. Selecciona cliente (opcional)" edge="1" style="endArrow=classic;html=1;fontSize=10;exitX=0.5;exitY=1;entryX=0.5;entryY=0;" source="cliente" target="ui">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="300" y="220" as="sourcePoint" />
+            <mxPoint x="540" y="180" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="m8" parent="1" value="9. Agregar producto al detalle" edge="1" style="endArrow=classic;html=1;fontSize=10;exitX=0.5;exitY=1;entryX=0.5;entryY=0;" source="cajero" target="ui">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="100" y="220" as="sourcePoint" />
+            <mxPoint x="540" y="220" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="m9" parent="1" value="10. Validar stock del producto" edge="1" style="endArrow=classic;html=1;fontSize=10;exitX=0.5;exitY=1;entryX=0.5;entryY=0;" source="ui" target="servicio">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="540" y="220" as="sourcePoint" />
+            <mxPoint x="730" y="220" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="m10" parent="1" value="11. Consultar stock y stock_min" edge="1" style="endArrow=classic;html=1;fontSize=10;exitX=0.5;exitY=1;entryX=0.5;entryY=0;" source="servicio" target="repo-prod">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="730" y="220" as="sourcePoint" />
+            <mxPoint x="1100" y="220" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="m11" parent="1" value="12. SELECT FROM INVENTARIO/PRODUCTO" edge="1" style="endArrow=classic;html=1;fontSize=10;exitX=0.5;exitY=1;entryX=0.5;entryY=0;" source="repo-prod" target="db">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="1100" y="220" as="sourcePoint" />
+            <mxPoint x="1470" y="220" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="m11r" parent="1" value="13. Datos de stock" edge="1" style="endArrow=classic;html=1;dashed=1;fontSize=10;exitX=0.5;exitY=0;entryX=0.5;entryY=1;" source="db" target="repo-prod">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="1470" y="260" as="sourcePoint" />
+            <mxPoint x="1100" y="260" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="m12" parent="1" value="14. Disponible / Insuficiente" edge="1" style="endArrow=classic;html=1;dashed=1;fontSize=10;exitX=0.5;exitY=0;entryX=0.5;entryY=1;" source="servicio" target="ui">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="730" y="260" as="sourcePoint" />
+            <mxPoint x="540" y="260" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="m13" parent="1" value="15. Mostrar stock al cajero" edge="1" style="endArrow=classic;html=1;dashed=1;fontSize=10;exitX=0.5;exitY=0;entryX=0.5;entryY=1;" source="ui" target="cajero">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="540" y="260" as="sourcePoint" />
+            <mxPoint x="100" y="260" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+
+        <mxCell id="m14" parent="1" value="16. Confirmar venta y calcular totales" edge="1" style="endArrow=classic;html=1;fontSize=10;exitX=0.5;exitY=1;entryX=0.5;entryY=0;" source="cajero" target="servicio">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="100" y="320" as="sourcePoint" />
+            <mxPoint x="730" y="280" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="m15" parent="1" value="17. Verificar caja abierta" edge="1" style="endArrow=classic;html=1;fontSize=10;exitX=0.5;exitY=1;entryX=0.5;entryY=0;" source="servicio" target="repo-caja">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="730" y="280" as="sourcePoint" />
+            <mxPoint x="1290" y="280" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="m16" parent="1" value="18. SELECT FROM CAJA" edge="1" style="endArrow=classic;html=1;fontSize=10;exitX=0.5;exitY=1;entryX=0.5;entryY=0;" source="repo-caja" target="db">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="1290" y="280" as="sourcePoint" />
+            <mxPoint x="1470" y="280" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="m16r" parent="1" value="19. Estado de caja" edge="1" style="endArrow=classic;html=1;dashed=1;fontSize=10;exitX=0.5;exitY=0;entryX=0.5;entryY=1;" source="db" target="repo-caja">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="1470" y="320" as="sourcePoint" />
+            <mxPoint x="1290" y="320" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="m17" parent="1" value="20. Caja abierta / cerrada" edge="1" style="endArrow=classic;html=1;dashed=1;fontSize=10;exitX=0.5;exitY=0;entryX=0.5;entryY=1;" source="servicio" target="ui">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="730" y="320" as="sourcePoint" />
+            <mxPoint x="540" y="320" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+
+        <mxCell id="m18" parent="1" value="21. Registrar venta y detalles" edge="1" style="endArrow=classic;html=1;fontSize=10;exitX=0.5;exitY=1;entryX=0.5;entryY=0;" source="servicio" target="repo-venta">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="730" y="360" as="sourcePoint" />
+            <mxPoint x="910" y="360" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="m19" parent="1" value="22. INSERT VENTA + DETALLE_VENTA" edge="1" style="endArrow=classic;html=1;fontSize=10;exitX=0.5;exitY=1;entryX=0.5;entryY=0;" source="repo-venta" target="db">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="910" y="360" as="sourcePoint" />
+            <mxPoint x="1470" y="360" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="m20" parent="1" value="23. ID de venta generada" edge="1" style="endArrow=classic;html=1;dashed=1;fontSize=10;exitX=0.5;exitY=0;entryX=0.5;entryY=1;" source="db" target="repo-venta">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="1470" y="400" as="sourcePoint" />
+            <mxPoint x="910" y="400" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="m21" parent="1" value="24. Venta registrada" edge="1" style="endArrow=classic;html=1;dashed=1;fontSize=10;exitX=0.5;exitY=0;entryX=0.5;entryY=1;" source="servicio" target="ui">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="730" y="400" as="sourcePoint" />
+            <mxPoint x="540" y="400" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+
+        <mxCell id="m22" parent="1" value="25. Procesar pago (efectivo/tarjeta/yape)" edge="1" style="endArrow=classic;html=1;fontSize=10;exitX=0.5;exitY=1;entryX=0.5;entryY=0;" source="cajero" target="ui">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="100" y="440" as="sourcePoint" />
+            <mxPoint x="540" y="440" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="m23" parent="1" value="26. Registrar pago y actualizar caja" edge="1" style="endArrow=classic;html=1;fontSize=10;exitX=0.5;exitY=1;entryX=0.5;entryY=0;" source="ui" target="servicio">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="540" y="440" as="sourcePoint" />
+            <mxPoint x="730" y="440" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="m24" parent="1" value="27. UPDATE CAJA (total, efectivo)" edge="1" style="endArrow=classic;html=1;fontSize=10;exitX=0.5;exitY=1;entryX=0.5;entryY=0;" source="servicio" target="repo-caja">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="730" y="440" as="sourcePoint" />
+            <mxPoint x="1290" y="440" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="m25" parent="1" value="28. UPDATE INVENTARIO (descontar stock)" edge="1" style="endArrow=classic;html=1;fontSize=10;exitX=0.5;exitY=1;entryX=0.5;entryY=0;" source="servicio" target="repo-prod">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="730" y="480" as="sourcePoint" />
+            <mxPoint x="1100" y="480" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="m26" parent="1" value="29. INSERT MOVIMIENTO_INVENTARIO" edge="1" style="endArrow=classic;html=1;fontSize=10;exitX=0.5;exitY=1;entryX=0.5;entryY=0;" source="servicio" target="repo-venta">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="730" y="520" as="sourcePoint" />
+            <mxPoint x="910" y="520" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="m27" parent="1" value="30. UPDATE/INSERT en BD" edge="1" style="endArrow=classic;html=1;fontSize=10;exitX=0.5;exitY=1;entryX=0.5;entryY=0;" source="repo-venta" target="db">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="910" y="520" as="sourcePoint" />
+            <mxPoint x="1470" y="520" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="m28" parent="1" value="31. Confirmación de transacción" edge="1" style="endArrow=classic;html=1;dashed=1;fontSize=10;exitX=0.5;exitY=0;entryX=0.5;entryY=1;" source="db" target="servicio">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="1470" y="560" as="sourcePoint" />
+            <mxPoint x="730" y="560" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="m29" parent="1" value="32. Venta confirmada" edge="1" style="endArrow=classic;html=1;dashed=1;fontSize=10;exitX=0.5;exitY=0;entryX=0.5;entryY=1;" source="servicio" target="ui">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="730" y="560" as="sourcePoint" />
+            <mxPoint x="540" y="560" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="m30" parent="1" value="33. Entregar comprobante (factura/boleta)" edge="1" style="endArrow=classic;html=1;dashed=1;fontSize=10;exitX=0.5;exitY=0;entryX=0.5;entryY=1;" source="ui" target="cliente">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="540" y="600" as="sourcePoint" />
+            <mxPoint x="300" y="600" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>

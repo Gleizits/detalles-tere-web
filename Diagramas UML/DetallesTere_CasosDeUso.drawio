@@ -1,0 +1,216 @@
+<mxfile host="app.diagrams.net" modified="2026-11-22T19:00:00.000Z" agent="DeepSeek Harness" version="24.4.0" etag="detalles-tere-casos-uso-v2" type="device">
+  <diagram name="Casos de Uso" id="casos-uso">
+    <mxGraphModel dx="1422" dy="805" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1422" pageHeight="805" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+
+        <!-- Sistema contenedor -->
+        <mxCell id="sistema" parent="1" value="Sistema DetallesTere" vertex="1" style="whiteSpace=wrap;html=1;rounded=0;overflow=hidden;fillColor=#ffffff;strokeColor=#000000;strokeWidth=2;" x="350" y="80" width="1000" height="640">
+          <mxGeometry x="350" y="80" width="1000" height="640" as="geometry" />
+        </mxCell>
+
+        <!-- Actores (fuera del sistema, estilo stick figure) -->
+        <mxCell id="actor-cliente" parent="1" value="Cliente" vertex="1" style="shape=actor;whiteSpace=wrap;html=1;aspect=fixed;fillColor=#ffffff;strokeColor=#000000;strokeWidth=2;" x="60" y="200" width="80" height="120">
+          <mxGeometry x="60" y="200" width="80" height="120" as="geometry" />
+        </mxCell>
+        <mxCell id="actor-cajero" parent="1" value="Cajero" vertex="1" style="shape=actor;whiteSpace=wrap;html=1;aspect=fixed;fillColor=#ffffff;strokeColor=#000000;strokeWidth=2;" x="60" y="360" width="80" height="120">
+          <mxGeometry x="60" y="360" width="80" height="120" as="geometry" />
+        </mxCell>
+        <mxCell id="actor-admin" parent="1" value="Administrador" vertex="1" style="shape=actor;whiteSpace=wrap;html=1;aspect=fixed;fillColor=#ffffff;strokeColor=#000000;strokeWidth=2;" x="60" y="520" width="80" height="120">
+          <mxGeometry x="60" y="520" width="80" height="120" as="geometry" />
+        </mxCell>
+        <mxCell id="actor-proveedor" parent="1" value="Proveedor" vertex="1" style="shape=actor;whiteSpace=wrap;html=1;aspect=fixed;fillColor=#ffffff;strokeColor=#000000;strokeWidth=2;" x="60" y="680" width="80" height="120">
+          <mxGeometry x="60" y="680" width="80" height="120" as="geometry" />
+        </mxCell>
+
+        <!-- Casos de uso (óvalos) - Ventas -->
+        <mxCell id="uc-registrarse" parent="sistema" value="Registrarse / Iniciar sesión" vertex="1" style="ellipse;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#000000;strokeWidth=2;autosize=1;" x="400" y="120" width="200" height="60">
+          <mxGeometry x="400" y="120" width="200" height="60" as="geometry" />
+        </mxCell>
+        <mxCell id="uc-venta" parent="sistema" value="Registrar venta" vertex="1" style="ellipse;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#000000;strokeWidth=2;autosize=1;" x="400" y="220" width="160" height="60">
+          <mxGeometry x="400" y="220" width="160" height="60" as="geometry" />
+        </mxCell>
+        <mxCell id="uc-pago" parent="sistema" value="Procesar pago" vertex="1" style="ellipse;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#000000;strokeWidth=2;autosize=1;" x="400" y="320" width="160" height="60">
+          <mxGeometry x="400" y="320" width="160" height="60" as="geometry" />
+        </mxCell>
+        <mxCell id="uc-factura" parent="sistema" value="Emitir factura / boleta" vertex="1" style="ellipse;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#000000;strokeWidth=2;autosize=1;" x="400" y="420" width="190" height="60">
+          <mxGeometry x="400" y="420" width="190" height="60" as="geometry" />
+        </mxCell>
+        <mxCell id="uc-credito" parent="sistema" value="Gestionar crédito cliente" vertex="1" style="ellipse;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#000000;strokeWidth=2;autosize=1;" x="400" y="520" width="190" height="60">
+          <mxGeometry x="400" y="520" width="190" height="60" as="geometry" />
+        </mxCell>
+        <mxCell id="uc-caja" parent="sistema" value="Apertura y cierre de caja" vertex="1" style="ellipse;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#000000;strokeWidth=2;autosize=1;" x="400" y="620" width="220" height="60">
+          <mxGeometry x="400" y="620" width="220" height="60" as="geometry" />
+        </mxCell>
+
+        <!-- Casos de uso - Inventario -->
+        <mxCell id="uc-producto" parent="sistema" value="Gestionar productos" vertex="1" style="ellipse;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#000000;strokeWidth=2;autosize=1;" x="680" y="120" width="170" height="60">
+          <mxGeometry x="680" y="120" width="170" height="60" as="geometry" />
+        </mxCell>
+        <mxCell id="uc-categoria" parent="sistema" value="Gestionar categorías / materiales" vertex="1" style="ellipse;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#000000;strokeWidth=2;autosize=1;" x="680" y="220" width="230" height="60">
+          <mxGeometry x="680" y="220" width="230" height="60" as="geometry" />
+        </mxCell>
+        <mxCell id="uc-stock" parent="sistema" value="Consultar stock y mínimos" vertex="1" style="ellipse;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#000000;strokeWidth=2;autosize=1;" x="680" y="320" width="200" height="60">
+          <mxGeometry x="680" y="320" width="200" height="60" as="geometry" />
+        </mxCell>
+        <mxCell id="uc-movimiento" parent="sistema" value="Registrar movimiento inventario" vertex="1" style="ellipse;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#000000;strokeWidth=2;autosize=1;" x="680" y="420" width="230" height="60">
+          <mxGeometry x="680" y="420" width="230" height="60" as="geometry" />
+        </mxCell>
+        <mxCell id="uc-ajuste" parent="sistema" value="Ajuste de inventario" vertex="1" style="ellipse;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#000000;strokeWidth=2;autosize=1;" x="680" y="520" width="180" height="60">
+          <mxGeometry x="680" y="520" width="180" height="60" as="geometry" />
+        </mxCell>
+        <mxCell id="uc-arreglo" parent="sistema" value="Gestión de arreglos" vertex="1" style="ellipse;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#000000;strokeWidth=2;autosize=1;" x="680" y="620" width="170" height="60">
+          <mxGeometry x="680" y="620" width="170" height="60" as="geometry" />
+        </mxCell>
+
+        <!-- Casos de uso - Compras -->
+        <mxCell id="uc-ingreso" parent="sistema" value="Registrar ingreso (compra)" vertex="1" style="ellipse;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#000000;strokeWidth=2;autosize=1;" x="960" y="120" width="190" height="60">
+          <mxGeometry x="960" y="120" width="190" height="60" as="geometry" />
+        </mxCell>
+        <mxCell id="uc-proveedor" parent="sistema" value="Gestionar proveedores" vertex="1" style="ellipse;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#000000;strokeWidth=2;autosize=1;" x="960" y="220" width="190" height="60">
+          <mxGeometry x="960" y="220" width="190" height="60" as="geometry" />
+        </mxCell>
+
+        <!-- Casos de uso - Usuarios -->
+        <mxCell id="uc-usuario" parent="sistema" value="Gestionar usuarios y roles" vertex="1" style="ellipse;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#000000;strokeWidth=2;autosize=1;" x="960" y="340" width="200" height="60">
+          <mxGeometry x="960" y="340" width="200" height="60" as="geometry" />
+        </mxCell>
+        <mxCell id="uc-terminos" parent="sistema" value="Gestionar términos y palabras" vertex="1" style="ellipse;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#000000;strokeWidth=2;autosize=1;" x="960" y="440" width="200" height="60">
+          <mxGeometry x="960" y="440" width="200" height="60" as="geometry" />
+        </mxCell>
+
+        <!-- Relaciones Actor - Caso de uso (líneas simples, sin flecha) -->
+        <!-- Cliente -->
+        <mxCell id="r1" parent="1" edge="1" style="endArrow=none;html=1;exitX=0.5;exitY=1;entryX=0.5;entryY=0;" source="actor-cliente" target="uc-registrarse">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="100" y="320" as="sourcePoint" />
+            <mxPoint x="500" y="180" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="r2" parent="1" edge="1" style="endArrow=none;html=1;exitX=0.5;exitY=1;entryX=0.5;entryY=0;" source="actor-cliente" target="uc-venta">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="100" y="320" as="sourcePoint" />
+            <mxPoint x="480" y="250" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="r3" parent="1" edge="1" style="endArrow=none;html=1;exitX=0.5;exitY=1;entryX=0.5;entryY=0;" source="actor-cliente" target="uc-pago">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="100" y="320" as="sourcePoint" />
+            <mxPoint x="480" y="350" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="r4" parent="1" edge="1" style="endArrow=none;html=1;exitX=0.5;exitY=1;entryX=0.5;entryY=0;" source="actor-cliente" target="uc-credito">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="100" y="320" as="sourcePoint" />
+            <mxPoint x="495" y="550" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+
+        <!-- Cajero -->
+        <mxCell id="r5" parent="1" edge="1" style="endArrow=none;html=1;exitX=0.5;exitY=1;entryX=0.5;entryY=0;" source="actor-cajero" target="uc-venta">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="100" y="480" as="sourcePoint" />
+            <mxPoint x="480" y="250" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="r6" parent="1" edge="1" style="endArrow=none;html=1;exitX=0.5;exitY=1;entryX=0.5;entryY=0;" source="actor-cajero" target="uc-pago">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="100" y="480" as="sourcePoint" />
+            <mxPoint x="480" y="350" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="r7" parent="1" edge="1" style="endArrow=none;html=1;exitX=0.5;exitY=1;entryX=0.5;entryY=0;" source="actor-cajero" target="uc-factura">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="100" y="480" as="sourcePoint" />
+            <mxPoint x="495" y="450" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="r8" parent="1" edge="1" style="endArrow=none;html=1;exitX=0.5;exitY=1;entryX=0.5;entryY=0;" source="actor-cajero" target="uc-caja">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="100" y="480" as="sourcePoint" />
+            <mxPoint x="510" y="650" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="r9" parent="1" edge="1" style="endArrow=none;html=1;exitX=0.5;exitY=1;entryX=0.5;entryY=0;" source="actor-cajero" target="uc-stock">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="100" y="480" as="sourcePoint" />
+            <mxPoint x="780" y="350" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+
+        <!-- Administrador -->
+        <mxCell id="r10" parent="1" edge="1" style="endArrow=none;html=1;exitX=0.5;exitY=1;entryX=0.5;entryY=0;" source="actor-admin" target="uc-producto">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="100" y="640" as="sourcePoint" />
+            <mxPoint x="765" y="150" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="r11" parent="1" edge="1" style="endArrow=none;html=1;exitX=0.5;exitY=1;entryX=0.5;entryY=0;" source="actor-admin" target="uc-categoria">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="100" y="640" as="sourcePoint" />
+            <mxPoint x="795" y="250" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="r12" parent="1" edge="1" style="endArrow=none;html=1;exitX=0.5;exitY=1;entryX=0.5;entryY=0;" source="actor-admin" target="uc-movimiento">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="100" y="640" as="sourcePoint" />
+            <mxPoint x="795" y="450" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="r13" parent="1" edge="1" style="endArrow=none;html=1;exitX=0.5;exitY=1;entryX=0.5;entryY=0;" source="actor-admin" target="uc-ajuste">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="100" y="640" as="sourcePoint" />
+            <mxPoint x="770" y="550" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="r14" parent="1" edge="1" style="endArrow=none;html=1;exitX=0.5;exitY=1;entryX=0.5;entryY=0;" source="actor-admin" target="uc-usuario">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="100" y="640" as="sourcePoint" />
+            <mxPoint x="1060" y="370" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="r15" parent="1" edge="1" style="endArrow=none;html=1;exitX=0.5;exitY=1;entryX=0.5;entryY=0;" source="actor-admin" target="uc-terminos">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="100" y="640" as="sourcePoint" />
+            <mxPoint x="1060" y="470" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+
+        <!-- Proveedor -->
+        <mxCell id="r16" parent="1" edge="1" style="endArrow=none;html=1;exitX=0.5;exitY=1;entryX=0.5;entryY=0;" source="actor-proveedor" target="uc-ingreso">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="100" y="800" as="sourcePoint" />
+            <mxPoint x="1055" y="150" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="r17" parent="1" edge="1" style="endArrow=none;html=1;exitX=0.5;exitY=1;entryX=0.5;entryY=0;" source="actor-proveedor" target="uc-proveedor">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="100" y="800" as="sourcePoint" />
+            <mxPoint x="1055" y="250" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+
+        <!-- Relaciones <<include>> y <<extend>> (líneas punteadas con flecha abierta) -->
+        <mxCell id="i1" parent="sistema" value="&lt;&lt;include&gt;&gt;" edge="1" style="dashed=1;endArrow=open;html=1;fontSize=9;exitX=0.5;exitY=1;entryX=0.5;entryY=0;" source="uc-venta" target="uc-pago">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="480" y="280" as="sourcePoint" />
+            <mxPoint x="480" y="320" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="i2" parent="sistema" value="&lt;&lt;include&gt;&gt;" edge="1" style="dashed=1;endArrow=open;html=1;fontSize=9;exitX=0.5;exitY=1;entryX=0.5;entryY=0;" source="uc-venta" target="uc-factura">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="480" y="280" as="sourcePoint" />
+            <mxPoint x="495" y="420" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e1" parent="sistema" value="&lt;&lt;extend&gt;&gt;" edge="1" style="dashed=1;endArrow=open;html=1;fontSize=9;exitX=0.5;exitY=1;entryX=0.5;entryY=0;" source="uc-venta" target="uc-credito">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="480" y="280" as="sourcePoint" />
+            <mxPoint x="495" y="520" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>
