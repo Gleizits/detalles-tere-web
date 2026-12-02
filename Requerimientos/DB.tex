@@ -1,0 +1,2124 @@
+% ============================================================
+%  UPSJB - INGENIERÍA DE SOFTWARE
+%  Monografía: capítulos I al V, conclusiones, referencias y anexos
+%  Estructura LRPD | Formato institucional + APA 7 | Interlineado 1.5
+%  Compilar con pdfLaTeX (dos pasadas para índice y listas)
+%
+%  Archivos que deben estar junto a este documento:
+%    logo.jpg                      (opcional; si falta, la portada omite el logo)
+%    bd.png                        (modelo lógico de las 22 tablas)
+%    modelo_conceptual.png         (modelo de Chen)
+%    01_schema_DetallesTereDB.sql  (script de la BD)
+%    DetallesTere_CasosDeUso.png
+%    DetallesTere_Actividades_{Caja,Venta,Pedidos,IngresoMercaderia,Inventario}.png
+%    DetallesTere_Secuencia_{Caja,Venta,Pedidos,IngresoMercaderia,Inventario}.png
+%    capturas fase*.png del sistema (en ../herramientas)
+%  Si falta alguna imagen el documento compila igual y deja un recuadro.
+% ============================================================
+\documentclass[12pt, a4paper]{article}
+
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[spanish, provide=*]{babel}
+\usepackage{mathptmx}
+
+\usepackage[top=2.54cm,bottom=2.54cm,left=2.54cm,right=2.54cm]{geometry}
+\usepackage{pdflscape}
+
+\usepackage{setspace}
+\onehalfspacing
+
+\setlength{\parindent}{1.27cm}
+\setlength{\parskip}{0pt}
+
+\usepackage{fancyhdr}
+\pagestyle{fancy}
+\setlength{\headheight}{14.5pt}
+\fancyhf{}
+\fancyhead[R]{\thepage}
+\renewcommand{\headrulewidth}{0pt}
+
+\usepackage{titlesec}
+\titleformat{\section}
+  {\normalfont\fontsize{12}{14}\bfseries\centering}
+  {\thesection.}{0.5em}{}
+\titlespacing*{\section}{0pt}{18pt}{6pt}
+\titleformat{\subsection}
+  {\normalfont\fontsize{12}{14}\bfseries}
+  {\thesubsection.}{0.5em}{}
+\titlespacing*{\subsection}{0pt}{14pt}{4pt}
+\titleformat{\subsubsection}
+  {\normalfont\fontsize{12}{14}\bfseries}
+  {\thesubsubsection.}{0.5em}{}
+\titlespacing*{\subsubsection}{0pt}{12pt}{4pt}
+\titleformat{\paragraph}
+  {\normalfont\fontsize{12}{14}\bfseries\itshape}
+  {\theparagraph.}{0.5em}{}
+\titlespacing*{\paragraph}{0pt}{10pt}{4pt}
+
+\renewcommand{\thesection}{\arabic{section}}
+\renewcommand{\thesubsection}{\thesection.\arabic{subsection}}
+\renewcommand{\thesubsubsection}{\thesubsection.\arabic{subsubsection}}
+\renewcommand{\theparagraph}{\thesubsubsection.\arabic{paragraph}}
+\counterwithin{paragraph}{subsubsection}
+\setcounter{secnumdepth}{4}
+\setcounter{secnumdepth}{4}
+\setcounter{tocdepth}{4}
+
+\usepackage{tocloft}
+\renewcommand{\cftsecfont}{\bfseries}
+\renewcommand{\cftsecpagefont}{\bfseries}
+\setlength{\cftbeforesecskip}{3pt}
+
+\usepackage{graphicx}
+\graphicspath{{./}{../herramientas/}}
+\usepackage{booktabs}
+\usepackage{longtable}
+\addto\captionsspanish{%
+  \renewcommand{\tablename}{Tabla}%
+  \renewcommand{\figurename}{Figura}%
+  \renewcommand{\listtablename}{Lista de tablas}%
+  \renewcommand{\listfigurename}{Lista de figuras}}
+\usepackage{caption}
+% Estilo APA 7: número en negrita arriba, título en cursiva debajo del número
+\captionsetup{position=top, labelsep=newline, labelfont=bf, textfont=it,
+              justification=raggedright, singlelinecheck=false, skip=6pt}
+\usepackage{array}
+\usepackage{tikz}
+\usetikzlibrary{positioning, arrows.meta}
+\usepackage{hanging}
+\usepackage{float}
+\usepackage{listings}
+\lstset{basicstyle=\ttfamily\scriptsize, breaklines=true, frame=single,
+  numbers=left, numberstyle=\tiny, language=SQL, inputencoding=utf8,
+  extendedchars=true, columns=fullflexible, aboveskip=6pt, belowskip=6pt,
+  literate={á}{{\'a}}1 {é}{{\'e}}1 {í}{{\'i}}1 {ó}{{\'o}}1 {ú}{{\'u}}1
+           {ñ}{{\~n}}1 {Á}{{\'A}}1 {É}{{\'E}}1 {Í}{{\'I}}1 {Ó}{{\'O}}1
+           {Ú}{{\'U}}1 {Ñ}{{\~N}}1 {—}{{---}}1}
+
+\usepackage{hyperref}
+\hypersetup{colorlinks=true, linkcolor=black, urlcolor=blue, citecolor=black}
+\usepackage{xurl}
+\setlength{\emergencystretch}{3em}
+
+\usepackage{enumitem}
+\setlist[itemize]{noitemsep, topsep=4pt, leftmargin=1.27cm}
+\setlist[enumerate]{noitemsep, topsep=4pt, leftmargin=1.27cm}
+
+% ---------- Macro para insertar diagramas UML y de BD ----------
+% Uso: \figuml{archivo-sin-extension}{etiqueta}{Título}{Nota}
+% Crea la etiqueta fig:<etiqueta>. Si no existe el PNG, deja un recuadro.
+\newcommand{\figuml}[4]{%
+\begin{figure}[H]
+\caption{#3}\label{fig:#2}
+\centering
+\IfFileExists{#1.png}{%
+  \includegraphics[width=\textwidth,height=0.70\textheight,keepaspectratio]{#1.png}}{%
+  \fbox{\parbox{0.8\textwidth}{\centering\vspace{2cm}\textit{Insertar aquí \detokenize{#1}.png}\vspace{2cm}}}}
+\end{figure}
+\vspace{-6pt}
+\noindent \textit{Nota.} #4\par}
+
+% ---------- Macro para insertar capturas de pantalla ----------
+% Uso: \figpant{archivo.png}{ancho}{Título}{Nota}
+\newcommand{\figpant}[4]{%
+\begin{figure}[H]
+\caption{#3}\label{fig:#1}
+\centering
+\setlength{\fboxsep}{0pt}\setlength{\fboxrule}{0.4pt}%
+\IfFileExists{#1}{%
+  \fbox{\includegraphics[width=#2,height=0.42\textheight,keepaspectratio]{#1}}}{%
+  \fbox{\parbox{0.8\textwidth}{\centering\vspace{1.5cm}\textit{Insertar aquí \detokenize{#1}}\vspace{1.5cm}}}}
+\end{figure}
+\vspace{-6pt}
+\noindent \textit{Nota.} #4\par}
+
+\begin{document}
+\pagenumbering{roman}
+
+% ============================================================
+%  PORTADA
+% ============================================================
+\begin{titlepage}
+  \centering
+  {\small\bfseries ``Año de la recuperación y consolidación de la economía peruana''}\\[0.4cm]
+
+  {\large\bfseries UNIVERSIDAD PRIVADA SAN JUAN BAUTISTA}\\[0.25cm]
+  {\normalsize\bfseries FACULTAD DE INGENIERÍAS}\\[0.1cm]
+  {\normalsize\bfseries ESCUELA PROFESIONAL DE INGENIERÍA DE SISTEMAS}\\[0.4cm]
+
+  \IfFileExists{logo.jpg}{\includegraphics[width=2.6cm]{logo.jpg}\\[0.4cm]}{}
+
+  {\large\bfseries
+    SISTEMA PARA LA GESTIÓN DE INVENTARIO\\[0.15cm]
+    Y VENTAS DE UNA PIÑATERÍA EN LA CIUDAD DE ICA}\\[0.6cm]
+
+  {\normalsize\bfseries PROYECTO FINAL}\\[0.6cm]
+
+  {\normalsize\bfseries PRESENTADA POR:}\\[0.3cm]
+  \begin{itemize}[leftmargin=3.5cm, itemsep=0.05cm]
+    \item[] Espino Anicama, Geissel D'Alessandro Zidanne
+    \item[] Cornejo Moyano, Brayan Alexander
+    \item[] Quispe Huancahuari, Wilfredo Antonio
+    \item[] Choccelahua Ichpas, Alexander
+    \item[] Valencia Cojoma, Piero Aldahir
+  \end{itemize}
+  \vspace{0.3cm}
+
+  {\normalsize\bfseries CURSO}\\[0.15cm]
+  {\normalsize INGENIERÍA DE SOFTWARE}\\[0.4cm]
+
+  {\normalsize\bfseries DOCENTE DEL CURSO}\\[0.15cm]
+  {\normalsize EDGAR HUGO CAPQUEQUI HUARACHI}
+
+  \vfill
+  {\normalsize ICA -- PERÚ}\\[0.2cm]
+  {\normalsize 2026}
+\end{titlepage}
+
+\begin{titlepage}
+  \centering
+  \vspace*{6cm}
+  {\normalsize\bfseries LÍNEA DE INVESTIGACIÓN}\\[0.5cm]
+  {\normalsize INGENIERÍA Y TECNOLOGÍA DE LOS SISTEMAS DE INFORMACIÓN}
+  \vfill
+\end{titlepage}
+
+% ============================================================
+%  AGRADECIMIENTOS
+% ============================================================
+\newpage
+\phantomsection
+\section*{Agradecimientos}
+\addcontentsline{toc}{section}{Agradecimientos}
+
+Agradecemos a la propietaria del negocio que sirvió de caso de estudio,
+por recibirnos en su local y por el tiempo que dedicó a explicarnos cómo
+maneja su inventario, sus precios y sus ventas. Sin esa información no
+habríamos podido plantear nada de lo que se presenta en este trabajo.
+
+También agradecemos a Edgar Hugo Capquequi Huarachi, docente del curso de
+Ingeniería de Software, por sus observaciones durante el
+desarrollo del proyecto, y a la Universidad Privada San Juan Bautista por
+las facilidades brindadas.
+
+% ============================================================
+%  DEDICATORIA
+% ============================================================
+\newpage
+\phantomsection
+\section*{Dedicatoria}
+\addcontentsline{toc}{section}{Dedicatoria}
+
+A nuestras familias, que nos acompañaron en cada ciclo de la carrera.
+
+A los pequeños negocios de Ica que salen adelante con esfuerzo propio y
+casi siempre sin herramientas tecnológicas a su medida.
+
+% ============================================================
+%  RESUMEN
+% ============================================================
+\newpage
+\phantomsection
+\section*{Resumen}
+\addcontentsline{toc}{section}{Resumen}
+
+El proyecto desarrolla un sistema web para gestionar el inventario y las
+ventas de una piñatería de la ciudad de Ica, que vende piñatas, velas,
+arcos, cajas y arreglos armados a pedido, siempre con atención presencial.
+El negocio controla hoy su stock, sus precios y sus ventas de forma
+manual, lo que dificulta saber cuánto queda por unidad y por paquete,
+distinguir productos parecidos y descontar los componentes de un arreglo.
+Con los requerimientos levantados junto a la propietaria se plantearon una
+caja con apertura y cierre, cotizaciones de 24 horas, búsqueda con
+sinónimos, control de inventario, pedidos reservados con adelanto, reportes
+y dos perfiles de acceso (administrador y empleado). La base de datos
+relacional se modeló en 22 tablas para SQL Server 2019 y el proceso se
+representó con diagramas UML de casos de uso, actividades y secuencia. El
+desarrollo siguió una metodología basada en Scrum, en ocho sprints de dos
+semanas. El análisis de factibilidad estimó beneficios por S/ 634.00 al mes con costos de S/ 0.00.
+
+\noindent\textbf{Palabras clave:} inventario, ventas, base de datos, MYPE, UML, Scrum.
+
+% ============================================================
+%  ABSTRACT
+% ============================================================
+\newpage
+\phantomsection
+\section*{Abstract}
+\addcontentsline{toc}{section}{Abstract}
+
+This project develops a web system to manage inventory and sales at a
+piñata and party-supply store in the city of Ica, which sells piñatas,
+candles, arches, boxes and custom arrangements exclusively through
+in-person service. The store currently handles its stock, prices and sales
+manually, which makes it hard to know how much is left per unit and per
+package, to tell similar products apart, and to deduct the components of an
+arrangement. Based on the requirements gathered with the owner, the system
+includes a cash register with opening and closing, 24-hour quotations,
+synonym-based search, inventory control, reserved orders with a down
+payment, reports, and two access roles (administrator and employee). The
+relational database was modeled in 22 tables for SQL Server 2019, and the
+process was represented with UML use case, activity and sequence diagrams.
+Development followed a Scrum-based methodology in eight two-week sprints.
+The feasibility analysis estimated benefits of S/ 634.00 per month at no cost (S/ 0.00).
+
+\noindent\textbf{Keywords:} inventory, sales, database, small business, UML, Scrum.
+
+% ============================================================
+%  INTRODUCCIÓN
+% ============================================================
+\newpage
+\phantomsection
+\section*{Introducción}
+\addcontentsline{toc}{section}{Introducción}
+
+Este trabajo presenta un sistema web para una piñatería de la ciudad de
+Ica que hoy controla su inventario, sus precios y sus ventas en cuadernos
+y hojas de cálculo sueltas. El negocio atiende solo de manera presencial:
+el cliente llega al local, pide lo que necesita y paga en el momento. Solo
+cuando solicita una cotización o reserva un pedido se anotan su nombre y
+su celular. Por eso el sistema no es una tienda en línea; su objetivo es
+ordenar la gestión interna (inventario, caja, ventas y pedidos
+reservados) sobre una base de datos bien modelada.
+
+El documento tiene cinco capítulos. El Capítulo I plantea el problema:
+describe la organización, formula el problema y el problema específico,
+justifica el trabajo, delimita el área de estudio, señala las limitaciones
+de la investigación, fija los objetivos y declara el propósito. El
+Capítulo II desarrolla el marco teórico, con los antecedentes
+internacionales y nacionales, las bases teóricas y el marco conceptual. El
+Capítulo III explica la metodología de desarrollo del sistema: el proceso
+actual (AS-IS), el desarrollo de la propuesta, el modelado de negocio con
+los diagramas de actividades, y los diagramas de casos de uso, de clases,
+de secuencia y de la base de datos, además de las capturas del sistema. El
+Capítulo IV presenta la metodología de investigación: el diseño
+metodológico, la población y la muestra, las técnicas e instrumentos de
+recolección de datos, el diseño de recolección, el procesamiento y análisis
+de datos y los aspectos éticos. El Capítulo V administra la investigación:
+recursos humanos, recursos materiales, presupuesto y cronograma. El
+documento cierra con las conclusiones y recomendaciones, las referencias y
+dos anexos.
+
+% ============================================================
+%  ÍNDICE Y LISTAS
+% ============================================================
+\newpage
+\renewcommand{\contentsname}{\centering Índice}
+\tableofcontents
+\thispagestyle{fancy}
+
+\newpage
+\phantomsection
+\section*{Lista de tablas}
+\addcontentsline{toc}{section}{Lista de tablas}
+\listoftables
+
+\newpage
+\phantomsection
+\section*{Lista de figuras}
+\addcontentsline{toc}{section}{Lista de figuras}
+\listoffigures
+
+\newpage
+\phantomsection
+\section*{Lista de anexos}
+\addcontentsline{toc}{section}{Lista de anexos}
+\begin{itemize}
+    \item Anexo A. Trazabilidad de requerimientos y módulos que los atienden.
+    \item Anexo B. Planificación ágil del proyecto (roles, eventos y Product Backlog).
+\end{itemize}
+
+\newpage
+\pagenumbering{arabic}
+\setcounter{page}{1}
+
+% ============================================================
+%  CAPÍTULO I: EL PROBLEMA
+% ============================================================
+\begin{center}
+  \textbf{CAPÍTULO I}
+\end{center}
+\vspace{0.3cm}
+
+\section{El problema}
+
+\subsection{Planteamiento del problema}
+
+El caso de estudio es un negocio familiar de la ciudad de Ica dedicado a
+la venta de piñatas y artículos de decoración para fiestas y eventos
+sociales. Su catálogo incluye piñatas, velas decorativas, arcos, cajas de
+regalo, globos, vasos y platos descartables, tarjetas, materiales para
+arreglos y arreglos armados a pedido, que combinan dos o más de estos
+artículos en una sola pieza. Es una micro y pequeña empresa (MYPE): la
+propietaria decide qué comprar, a qué precio vender y cuándo reponer, y
+deja en manos del personal de ventas la atención directa al público.
+
+La forma de atender marca el alcance del proyecto. Todo se hace cara a
+cara: la persona entra al local, dice qué necesita o qué arreglo quiere
+armar y paga ahí mismo, casi siempre en efectivo o con Yape. No se piden
+datos como dirección o correo, porque no se lleva un historial de clientes;
+solo cuando se cotiza o se reserva un pedido se anotan el nombre y el
+celular. Por eso el esfuerzo del sistema se concentra en el control interno
+(inventario, precios, ventas y caja) y deja fuera cualquier módulo de
+comercio electrónico.
+
+Ese control interno se lleva casi a mano, con anotaciones en cuadernos y
+en hojas de cálculo que no siguen un mismo criterio. Con un catálogo chico
+eso alcanzaba, pero ahora hay muchos productos con formas distintas de
+compra y de venta, y el control manual falla. Los problemas principales
+son los siguientes:
+
+\begin{itemize}
+    \item \textbf{Stock por unidad y por paquete.} Muchos productos se
+    compran en una presentación y se venden en otra: las velas volcán
+    llegan por paquete, los globos de silueta vienen en paquetes de 100 o
+    200 unidades, las bandejas de cartón se compran en paquetes de 8 pero
+    el personal las parte y vende 4 por 3 soles, y los vasos de personajes
+    vienen de 12 en 12. Sin un criterio fijo nadie sabe con exactitud
+    cuánto queda.
+    \item \textbf{Productos parecidos sin código.} Dentro de una misma
+    categoría hay muchos tipos (globos estándar 7 y 12, nacarados, cromados,
+    vasos y tenedores de distintos tipos) y se reconocen de memoria.
+    Además, un mismo producto tiene varios nombres: las cajas de envío
+    también se conocen como ``cajas pizza''.
+    \item \textbf{Materiales de arreglos.} Las bases de los ramos, la cinta
+    (que se mide en yardas o metros de largo y en centímetros de ancho), el
+    tergopor o las flores de microporoso y de satín se acaban sin que
+    nadie lo note, y al armar un arreglo hay que descontar a mano cada
+    componente.
+    \item \textbf{Precios y caja.} El precio de venta se define de manera
+    informal, no hay forma de cotizar y volver después a confirmar la venta,
+    y no existe un cierre de caja ordenado por día.
+    \item \textbf{Pedidos reservados.} Los pedidos con adelanto no tienen
+    registro claro de cuánto falta pagar, de la fecha de recojo ni de qué
+    pasa si el cliente cancela.
+\end{itemize}
+
+Ante esta situación se plantea la siguiente hipótesis: si se implementa un
+sistema web de gestión de inventario y ventas con una base de datos bien
+modelada, entonces la piñatería mejorará el control de su stock, de sus
+precios y de sus ventas, y reducirá los errores que hoy se producen al
+llevar estas tareas de forma manual.
+
+\subsection{Formulación del problema}
+
+\subsubsection{General}
+
+¿De qué manera un sistema web de gestión de inventario y ventas puede
+mejorar el control del inventario, los precios y las ventas de una
+piñatería de la ciudad de Ica?
+
+\subsubsection{Específicos}
+
+\begin{itemize}
+    \item ¿Cómo controlar el stock de productos y materiales que se compran
+    y se venden en presentaciones y unidades de medida distintas?
+    \item ¿Cómo identificar con facilidad productos similares o con varios
+    nombres dentro de una misma categoría?
+    \item ¿Cómo registrar una venta, una cotización y un pedido reservado sin
+    emitir comprobantes ni pedir más datos del cliente que su nombre y
+    celular?
+    \item ¿Cómo proteger los precios de compra y los datos de proveedores
+    para que solo los vea la administradora?
+    \item ¿Cómo obtener los reportes diarios y mensuales de ingresos de
+    inventario y de ventas?
+\end{itemize}
+
+\subsection{Justificación}
+
+\paragraph{Justificación práctica.} El sistema resuelve problemas que la
+propietaria vive todos los días: saber qué queda en el almacén, no
+equivocarse al vender por unidad o por paquete y tener claro cuánto falta
+cobrar en un pedido reservado.
+
+\paragraph{Justificación técnica.} Las particularidades del negocio
+(productos que se fraccionan, materiales que también son productos, arreglos
+con componentes y sinónimos de búsqueda) exigen un modelo de datos pensado
+con cuidado, y eso permite aplicar de forma directa lo aprendido en el
+curso de Ingeniería de Software.
+
+\paragraph{Justificación social.} Las MYPE son una parte importante de la
+economía local, y darles herramientas simples ayuda a que se ordenen y
+crezcan. Por eso el diseño del sistema debe ser claro y entendible incluso
+para una persona de 70 años.
+
+\subsection{Delimitación del área de estudio}
+
+El estudio se delimita en la piñatería descrita, ubicada en la ciudad de
+Ica, y en sus procesos internos de venta, control de inventario y manejo de
+caja. No se incluyen la venta en línea, la emisión de comprobantes
+electrónicos, el cálculo del IGV ni el registro de datos personales de
+clientes más allá del nombre y el celular en cotizaciones y pedidos
+reservados.
+
+Aunque el negocio sea pequeño y familiar, conviene dejar por escrito quién
+hace qué y quién responde ante quién. A eso se le llama estructura
+organizacional, que en empresas de este tamaño suele ser simple e informal
+(García-Vidal et al., 2023). Primero se describe la jerarquía (estructura
+orgánica) y luego las tareas de cada persona (estructura funcional).
+
+\paragraph{Estructura orgánica}
+
+No hay gerencias intermedias: la propietaria dirige el negocio y, con el
+sistema, también será quien lo administre. El personal de ventas depende
+directamente de ella y atiende al público. La Figura~\ref{fig:organigrama}
+resume esta relación.
+
+\begin{figure}[H]
+\caption{Organigrama estructural de la piñatería}\label{fig:organigrama}
+\centering
+\begin{tikzpicture}[
+    node distance = 1.4cm and 1cm,
+    box/.style = {rectangle, draw=black, thick, rounded corners,
+                  minimum width=5.4cm, minimum height=1.1cm,
+                  align=center, font=\small},
+    line/.style = {-{Latex[length=2mm]}, thick}
+]
+\node[box] (admin) {Propietaria / Administradora \\ del negocio};
+\node[box, below=of admin] (ventas) {Personal de Ventas \\ (Empleado)};
+
+\draw[line] (admin) -- (ventas);
+\end{tikzpicture}
+\end{figure}
+\vspace{-6pt}
+\noindent \textit{Nota.} Elaboración propia, a partir de las conversaciones
+con la propietaria del negocio.
+
+\paragraph{Estructura funcional}
+
+Del organigrama salen los dos roles que luego se replican como perfiles de
+acceso en el sistema:
+
+\begin{itemize}
+    \item \textbf{Propietaria / Administradora.} Fija los precios de venta,
+    registra la mercadería que llega y a sus proveedores, agrega los
+    términos de búsqueda, define los arreglos a partir del inventario,
+    revisa los reportes diarios y mensuales y crea a los demás usuarios.
+    Es la única que ve el precio de compra y los datos de proveedores, y la
+    única que puede modificar el total de una venta, el precio ya
+    registrado o el porcentaje de adelanto de un pedido.
+
+    \item \textbf{Empleado (personal de ventas).} Abre y cierra su caja,
+    registra ventas, cotizaciones y pedidos reservados con la calculadora
+    del sistema, y consulta el stock cuando el cliente lo pregunta. También
+    puede crear o editar artículos y ajustar el stock dejando el motivo.
+    No ve precios de compra ni datos de proveedores, y de los pedidos
+    reservados solo ve los suyos.
+\end{itemize}
+
+En la práctica ambos trabajan sobre tres procesos: vender, controlar el
+inventario y manejar la caja. El diseño del sistema se construye sobre esos
+tres procesos en los capítulos siguientes.
+
+\paragraph{Factores estratégicos}
+
+En un negocio pequeño no existe un área de planeamiento estratégico: es la
+propia dueña quien tiene claro hacia dónde quiere llevarlo y quien va
+transmitiendo esa idea a su personal (Lima et al., 2013). A continuación se
+formulan la visión y la misión que orientan el propósito del sistema.
+
+\paragraph{Visión (empresa)}
+
+Ser reconocida, hacia el año 2028, como una de las piñaterías más
+confiables y organizadas de la ciudad de Ica, por la calidad y variedad de
+sus productos, la rapidez de su atención presencial y una gestión interna
+respaldada por procesos y herramientas tecnológicas adecuadas.
+
+\paragraph{Misión (empresa)}
+
+Ofrecer a las familias e instituciones de Ica productos y arreglos
+decorativos de calidad para sus celebraciones, con una atención
+personalizada y rápida, apoyada en una gestión ordenada del inventario, los
+precios y las ventas.
+
+\paragraph{Análisis FODA}
+
+El FODA es una matriz de uso común en administración que junta en una sola
+tabla lo que la empresa hace bien o mal por dentro (fortalezas y
+debilidades) y lo que pasa afuera y no controla (oportunidades y amenazas)
+(Ponce Talancón, 2006). Con lo observado en el negocio y los requerimientos
+del sistema se armó la Tabla~\ref{tab:foda}.
+
+\begin{table}[H]
+\caption{Análisis FODA de la piñatería}\label{tab:foda}
+\centering
+\begin{tabular}{@{}p{6.8cm}p{6.8cm}@{}}
+\toprule
+\textbf{Fortalezas} & \textbf{Oportunidades} \\
+\midrule
+Catálogo dividido por categorías (piñatas, velas, arcos, cajas y otros
+insumos). &
+La zona tiene demanda constante de artículos y arreglos para fiestas y
+eventos. \\[4pt]
+Sabe armar arreglos combinando productos distintos del mismo inventario. &
+Puede apoyarse en un sistema propio para dejar de llevar el inventario y
+las ventas ``a ojo''. \\[4pt]
+Atención cercana y personalizada, cara a cara. &
+Cuenta con computadora, celular y tablet, así que no necesita comprar
+equipos grandes. \\[4pt]
+Al decidir una sola persona, los cambios se aplican rápido. &
+Puede sumar categorías o productos sin reorganizar todo el negocio. \\[6pt]
+\midrule
+\textbf{Debilidades} & \textbf{Amenazas} \\
+\midrule
+El stock por unidades y por paquetes se lleva sin un criterio fijo. &
+Hay otros negocios parecidos compitiendo en la misma zona. \\[4pt]
+Productos casi iguales dentro de una categoría no tienen código propio. &
+Los proveedores cambian sus precios de un pedido a otro. \\[4pt]
+Nadie nota que un producto se agotó hasta que el cliente lo pide. &
+El sector funciona de manera bastante informal. \\[4pt]
+No existe ningún sistema que respalde la gestión diaria. &
+En un día de mucha demanda, la atención solo presencial puede saturar al
+negocio sin respaldo digital. \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\noindent \textit{Nota.} Elaboración propia, a partir del diagnóstico del
+negocio y de los requerimientos funcionales y no funcionales del sistema.
+
+Como el negocio vende cara a cara y cobra en el momento, las debilidades y
+amenazas de la tabla se refieren a la gestión interna (inventario, precios
+y caja) y no a la falta de una tienda en línea, algo que hoy no necesita.
+
+\subsection{Limitaciones de la investigación}
+
+La investigación presenta las siguientes limitaciones:
+
+\begin{itemize}
+    \item El negocio no lleva un registro histórico estructurado de sus
+    operaciones: la información se levantó mediante entrevistas, observación
+    directa y la revisión de cuadernos y hojas de cálculo, con la
+    precisión que permite ese soporte.
+    \item La muestra se reduce a un único caso de estudio, por lo que los
+    resultados no son generalizables a otros negocios sin adaptar el modelo.
+    \item El sistema aún no ha sido usado en operación real durante un
+    periodo prolongado, así que la reducción de errores y el ahorro de
+    tiempo son estimaciones y no mediciones.
+    \item El proyecto se desarrolló con recursos propios y presupuesto cero,
+    lo que restringe el alcance a funciones priorizadas con la propietaria.
+\end{itemize}
+
+\subsection{Objetivos}
+
+\subsubsection{General}
+
+Desarrollar un sistema web para la gestión de inventario y ventas de una
+piñatería de la ciudad de Ica, apoyado en un modelo de base de datos que
+represente correctamente sus productos, materiales, arreglos, precios,
+ventas y pedidos reservados.
+
+\subsubsection{Específicos}
+
+\begin{itemize}
+    \item Diagnosticar el proceso actual (AS-IS) de manejo de inventario,
+    precios y ventas del negocio.
+    \item Modelar una base de datos relacional de 22 tablas que soporte
+    productos, materiales, arreglos con componentes, términos de búsqueda,
+    cotizaciones y pedidos reservados.
+    \item Diseñar y construir los módulos de caja, venta y cotización,
+    inventario, ingresos, pedidos reservados, reportes y usuarios, con
+    perfiles de administrador y empleado.
+    \item Representar el proceso propuesto (TO-BE) con diagramas UML de casos
+    de uso, actividades y secuencia.
+\end{itemize}
+
+\subsection{Propósito}
+
+El propósito de este trabajo es entregar a la piñatería un sistema que
+reemplace el control manual del inventario, los precios, las ventas y la
+caja por una base de datos bien modelada y pantallas sencillas, de modo que
+la propietaria y su personal sepan en todo momento qué tienen, qué vendieron
+y cuánto falta cobrar, sin cambiar su forma de atender al cliente.
+
+\clearpage
+
+% ============================================================
+%  CAPÍTULO II: MARCO TEÓRICO
+% ============================================================
+\begin{center}
+  \textbf{CAPÍTULO II}
+\end{center}
+\vspace{0.3cm}
+
+\section{Marco teórico}
+
+\subsection{Antecedentes bibliográficos}
+
+\subsubsection{Internacionales}
+
+Pazos Barzola y Zamora Ronquillo (2014), en su trabajo de la Universidad
+Estatal de Milagro (Ecuador), propusieron un sistema de control de
+inventario para una microempresa eléctrica y automotriz. Señalaron que, sin
+organizar la mercadería, el negocio no conocía su stock real y le costaba
+decidir cuándo comprar o vender, por lo que plantearon una base de datos que
+codificara y clasificara los productos según su naturaleza. Este antecedente
+se vincula con nuestro modelo de datos, donde los productos se organizan por
+categorías y reciben términos de búsqueda para distinguirlos.
+
+Galaviz Magallanes et al. (2024) publicaron en la revista CULCYT un estudio
+realizado en una papelería familiar de Chihuahua (México), donde aplicaron
+un método de máximos y mínimos para controlar el inventario con apoyo de un
+software de punto de venta. Encontraron que varios de los productos
+analizados tenían exceso de existencias y concluyeron que apoyar el control
+del inventario con tecnologías de la información permite conocer las
+existencias en tiempo real y evitar faltantes o excedentes. Esto se
+relaciona con la propuesta porque la piñatería también es un negocio
+familiar de venta al detalle, y porque el sistema incluye un stock mínimo
+por ítem para advertir cuándo reponer.
+
+\subsubsection{Nacionales}
+
+Lazo Madge y Juli Maron (2025), en su tesis de Ingeniería de Sistemas de la
+Universidad Autónoma de Ica, diseñaron un sistema web para controlar la
+gestión administrativa del inventario de un minimarket del distrito de
+Ilave. Aplicaron un enfoque cuantitativo y el modelo de desarrollo en
+cascada, y compararon el registro manual con el sistema diseñado. Los
+autores concluyeron que el sistema permitía conocer en tiempo real las
+entradas y salidas del almacén, mejoraba los procesos de ventas y pedidos y
+protegía mejor la información. Este antecedente se relaciona con nuestro
+proyecto porque también parte de un comercio pequeño que controla su
+inventario a mano, y respalda la idea de registrar cada movimiento del
+almacén.
+
+Rodríguez Quispe (2018), en su tesis de la Universidad Católica Los Ángeles
+de Chimbote, planteó implementar un sistema informático web para el control
+de ventas e inventario en una empresa de calzados de Trujillo. Su estudio,
+de diseño no experimental y descriptivo, se apoyó en una encuesta a 20
+trabajadores y encontró que la mayoría consideraba necesaria esa
+implementación, lo que según el autor sustentaba su hipótesis. Se relaciona
+con este trabajo porque ubica la venta y el inventario dentro de un mismo
+sistema, como se propone aquí para la piñatería.
+
+\subsection{Bases teóricas}
+
+\subsubsection{La administración}
+
+La administración es el proceso de planear, organizar, dirigir y controlar
+los recursos de una organización para alcanzar sus objetivos (Chiavenato,
+2019). En una piñatería se ve cuando la propietaria decide qué comprar, a
+qué precio vender y cuándo reponer. Un sistema de información apoya sobre
+todo el control, porque permite saber qué hay, qué se vendió y cuánto se
+ganó.
+
+\subsubsection{La empresa}
+
+La empresa es una unidad económica que combina recursos (personas, dinero,
+mercadería) para ofrecer bienes o servicios y obtener un beneficio
+(Chiavenato, 2019). En el Perú las micro y pequeñas empresas (MYPE) son las
+más numerosas y suelen tener pocas personas y poco apoyo tecnológico, como
+la piñatería estudiada.
+
+\subsubsection{La industria}
+
+Una industria o sector está formada por las empresas que ofrecen productos
+parecidos y compiten entre sí (Kotler \& Armstrong, 2017). El negocio forma
+parte del comercio de artículos para fiestas y decoración, donde la variedad
+de productos y la rapidez de atención pesan mucho en la decisión del
+cliente.
+
+\subsubsection{El cliente}
+
+El cliente es la persona que compra un producto o contrata un servicio para
+satisfacer una necesidad (Kotler \& Armstrong, 2017). Aquí el cliente se
+acerca al local, pide lo que necesita y paga en el momento. Como no se
+maneja historial de compradores, el sistema solo guarda nombre y celular
+cuando se hace una cotización o un pedido reservado.
+
+\subsubsection{El servicio}
+
+El servicio es el conjunto de actividades, en gran parte intangibles, que
+buscan satisfacer al cliente (Kotler \& Armstrong, 2017). Además de vender
+productos, la piñatería ofrece el armado de arreglos a pedido y atención
+personalizada, y ambas cosas deben quedar respaldadas por el sistema.
+
+\subsection{Marco conceptual}
+
+\subsubsection{La metodología UML}
+
+El Lenguaje Unificado de Modelado (UML) es un lenguaje gráfico para
+visualizar, especificar, construir y documentar sistemas de software (Booch
+et al., 2006). En este trabajo se usan tres diagramas: de casos de uso (qué
+hace cada actor con el sistema), de actividades (el flujo paso a paso de un
+proceso) y de secuencia (cómo se envían mensajes los participantes a lo
+largo del tiempo).
+
+\subsubsection{Herramientas}
+
+El sistema se construyó con una arquitectura MVC (modelo, vista,
+controlador) en Java (Adoptium 25 LTS) y JSP, desarrollada en Apache NetBeans
+y probada con XAMPP como entorno de servidor local. Los datos se guardan en
+\textbf{SQL Server 2019 Developer Edition}, un gestor de base de datos
+relacional que organiza la información en tablas relacionadas mediante claves
+(Elmasri \& Navathe, 2016). Todas estas herramientas son de código abierto o
+gratuitas. Para el control de versiones se usó Git, y el documento se redactó
+en \textbf{LaTeX} con Overleaf, en formato APA 7.
+
+\subsubsection{Redes}
+
+Una red de computadoras es un conjunto de equipos conectados que comparten
+información y recursos (Tanenbaum \& Wetherall, 2012). Para este sistema
+basta una red local o la conexión a internet del negocio, desde la cual la
+computadora, el celular o la tablet acceden al sistema web.
+
+\subsubsection{Internet}
+
+Internet es la red global que interconecta millones de redes y permite
+servicios como la web (Tanenbaum \& Wetherall, 2012). Al ser un sistema
+web, la propietaria podrá consultar los reportes desde cualquier dispositivo
+con navegador, aunque la venta siga siendo presencial.
+
+\subsubsection{Metodologías ágiles}
+
+Las metodologías ágiles desarrollan el software por partes pequeñas y
+frecuentes, con colaboración constante con el cliente y respuesta rápida a
+los cambios (Beck et al., 2001). Un ejemplo es Scrum, que organiza el
+trabajo en ciclos cortos llamados \textit{sprints} (Schwaber \& Sutherland,
+2020). Esto encaja con el proyecto porque la propietaria puede ir validando
+cada módulo a medida que se construye. En este trabajo se aplicó una
+metodología basada en Scrum, cuya adaptación se explica en el Capítulo V.
+
+\clearpage
+
+% ============================================================
+%  CAPÍTULO III: METODOLOGÍA DE DESARROLLO DE SISTEMA
+% ============================================================
+\begin{center}
+  \textbf{CAPÍTULO III}
+\end{center}
+\vspace{0.3cm}
+
+\section{Metodología de desarrollo del sistema}
+
+\subsection{Descripción del proceso actual}
+
+\subsubsection{Procesos actuales (AS-IS)}
+
+El negocio no cuenta con ningún sistema informático. El inventario se anota
+en cuadernos y en algunas hojas de cálculo con formatos distintos; las
+ventas se cobran en el momento y no se guarda un registro ordenado; los
+precios los define la propietaria o el personal según el caso; y los pedidos
+reservados se apuntan de manera informal. Tampoco hay control de usuarios ni
+separación entre lo que ve la propietaria y lo que ve el empleado.
+
+Antes de construir el sistema, los cuatro procesos principales del negocio se
+representaron como algoritmos en lenguaje natural, tal como se ejecutan hoy
+con apoyo de los cuadernos y las hojas de cálculo. La
+Figura~\ref{fig:AntesSistemaVentas.png} muestra el proceso de ventas: el
+cliente solicita un producto, se verifica la disponibilidad, se calcula el
+total, se recibe el pago y, recién entonces, se registra la venta y se
+actualiza el stock de manera manual. La
+Figura~\ref{fig:AntesSistemaInventario.png} muestra el control de inventario,
+que revisa el stock y decide entre mantener las existencias o adquirir
+mercadería. La Figura~\ref{fig:AntesSistemaIngreso.png} recoge la entrada de
+mercadería: recibir, identificar, contar, verificar, registrar el ingreso y
+actualizar el stock. Por último, la
+Figura~\ref{fig:AntesSistemaArreglos.png} describe cómo se arma un arreglo a
+partir de productos del inventario, verificando antes la disponibilidad de
+cada componente. Estos algoritmos constituyen el proceso actual (AS-IS) que
+las secciones siguientes comparan con el propuesto (TO-BE).
+
+\figpant{AntesSistemaVentas.png}{0.40\textwidth}{Algoritmo del proceso de ventas actual (AS-IS)}{Elaboración propia. Proceso escrito en lenguaje natural, antes de la implementación del sistema.}
+
+\figpant{AntesSistemaInventario.png}{0.40\textwidth}{Algoritmo del proceso de inventario actual (AS-IS)}{Elaboración propia. Decisión entre mantener el stock y adquirir mercadería.}
+
+\figpant{AntesSistemaIngreso.png}{0.40\textwidth}{Algoritmo de ingreso de mercadería actual (AS-IS)}{Elaboración propia. Entrada de mercadería registrada manualmente.}
+
+\figpant{AntesSistemaArreglos.png}{0.40\textwidth}{Algoritmo de elaboración de arreglos actual (AS-IS)}{Elaboración propia. Armado de arreglos según la disponibilidad del inventario.}
+
+\subsubsection{Desarrollo de la propuesta}
+
+La propuesta es un sistema web, llamado DetallesTereWeb, con ocho módulos
+que salen de los requerimientos levantados con la propietaria:
+
+\begin{enumerate}
+    \item \textbf{Caja.} Cada usuario abre su caja con un monto inicial y la
+    cierra al final del día; al cerrarla el sistema calcula lo esperado
+    (monto inicial más ventas en efectivo), lo compara con el efectivo
+    contado y muestra el sobrante o faltante. Desde la caja se arma el
+    carrito y se cobra con Yape, efectivo o crédito del cliente; en
+    efectivo se calcula el vuelto. No emite boleta, ni IGV, ni pide DNI.
+    Solo el administrador puede modificar el total.
+    \item \textbf{Cotizaciones.} Se guarda el carrito con el nombre del
+    cliente, la fecha y la hora. La cotización vence a las 24 horas y, si el
+    cliente vuelve antes, se convierte en venta.
+    \item \textbf{Búsqueda de productos.} Interpreta términos equivalentes
+    (por ejemplo, ``caja de envío'' y ``caja pizza'') y el administrador
+    puede agregar nuevos términos.
+    \item \textbf{Inventario.} Maneja productos, materiales y arreglos con su
+    categoría, tipo, stock actual y mínimo, tipo de almacén y unidad de
+    medida, de modo que el usuario indique cómo viene cada cosa (paquete,
+    costal, rollo, plancha, unidad). Permite editar el tipo y ajustar el
+    stock con un motivo. Sugiere un precio de venta igual al precio de
+    compra por 1.50; el precio de compra y el precio ya registrado solo los
+    modifica el administrador.
+    \item \textbf{Ingresos.} El administrador registra la mercadería que
+    llega de cada proveedor, con la cantidad y el precio de compra de cada
+    línea; el sistema actualiza el stock y el precio de compra. Cada cambio
+    queda como movimiento de entrada, salida o ajuste.
+    \item \textbf{Proveedores.} Guarda solo el nombre (o razón social) y el
+    celular. Solo el administrador los ve.
+    \item \textbf{Pedidos reservados.} Funciona como la caja, pero guarda el
+    celular y el nombre de quien paga, quién recoge, y la fecha y hora de
+    recojo. Maneja el adelanto (mínimo 50 \%, editable solo por el
+    administrador), el saldo pendiente, la edición del pedido, el crédito del
+    cliente y las reglas de cancelación y de plazos.
+    \item \textbf{Reportes y usuarios.} Reportes diarios y mensuales de
+    ingresos al inventario y ventas, solo para el administrador, y creación
+    de usuarios con rol de administrador o empleado.
+\end{enumerate}
+
+Los requerimientos no funcionales principales son que el sistema sea rápido,
+tenga un diseño agradable, entendible e intuitivo, pueda usarlo una persona
+de 70 años y sea seguro. Las reglas más importantes de los pedidos
+reservados se resumen en la Tabla~\ref{tab:reglas}.
+
+\begin{table}[H]
+\caption{Reglas de los pedidos reservados}\label{tab:reglas}
+\centering
+\begin{tabular}{@{}p{5.2cm}p{9.3cm}@{}}
+\toprule
+\textbf{Situación} & \textbf{Regla} \\
+\midrule
+Adelanto & Mínimo 50 \% del total; solo el administrador puede cambiar ese
+porcentaje. \\[4pt]
+Cliente no recoge el día pactado & Tiene 2 meses para recoger. \\[4pt]
+Pagó solo el 50 \% & No se entrega el pedido; tiene 1 mes para cancelar el
+total. \\[4pt]
+Cancela y el pedido aún no está hecho & No hay reembolso: la tienda se
+queda con el monto o el cliente lo cambia por productos del mismo valor o
+mayor (si es mayor, paga la diferencia), en un plazo máximo de 3 meses. \\[4pt]
+Cancela y el pedido ya está hecho & No puede cambiarlo por otros
+productos; la tienda se queda con el monto, o se baja el precio del pedido
+para entregárselo o venderlo. \\[4pt]
+Pedido ya pagado & Se puede editar y agregar productos; el total cambia y
+se muestra cuánto falta. \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\noindent \textit{Nota.} Elaboración propia, a partir de los requerimientos
+dados por la propietaria.
+
+\subsubsection{Modelado de negocio}
+
+El negocio tiene tres procesos principales: vender (caja, cotizaciones y
+pedidos), controlar el inventario (ingresos, ajustes y consulta de stock) y
+supervisar (reportes y usuarios). Los actores son la propietaria
+(administradora) y el empleado; el cliente participa en el negocio pero no
+usa el sistema.
+
+Los diagramas de actividades siguientes siguen el flujo de cada proceso del
+sistema propuesto (TO-BE), con carriles para quien actúa: el empleado o el
+administrador, y el sistema DetallesTereWeb.
+
+\paragraph{Apertura y cierre de caja.} En la Figura~\ref{fig:act_caja}, el
+usuario entra al módulo y el sistema revisa si ya hay una caja abierta. Si no
+la hay, se pide un monto inicial, que se valida antes de abrirla. Al cerrar,
+el usuario cuenta el efectivo, el sistema calcula el monto esperado (inicial
+más ventas en efectivo) y, si hay diferencia, muestra el sobrante o el
+faltante antes de registrar el cierre.
+
+\figuml{DetallesTere_Actividades_Caja}{act_caja}{Diagrama de actividades: apertura y cierre de caja}{Elaboración propia.}
+
+\paragraph{Registro de venta.} La Figura~\ref{fig:act_venta} cubre el punto de
+venta. Después de iniciar sesión se comprueba la caja; luego se busca el
+producto con sinónimos, se agrega al carrito y se verifica el stock. Si hay
+stock, el sistema calcula el total, que solo el administrador puede modificar.
+Aquí el flujo se bifurca: si es cotización, se guarda con vencimiento de 24
+horas y, si el cliente confirma dentro de ese plazo, sigue hacia el pago; si
+es venta, se elige el medio de pago (Yape, efectivo o crédito). En efectivo se
+ingresa lo recibido y el sistema calcula el vuelto. Por último se registra la
+venta, se descuenta el stock y se actualiza la caja.
+
+\figuml{DetallesTere_Actividades_Venta}{act_venta}{Diagrama de actividades: registro de venta}{Elaboración propia. Las líneas punteadas indican acciones
+reservadas al administrador.}
+
+\paragraph{Pedido reservado.} En la Figura~\ref{fig:act_pedidos} se ve que el
+pedido empieza igual que una venta (búsqueda, carrito y verificación de
+stock), pero luego se completan el celular, quién paga y la fecha de recojo.
+El sistema exige tener la caja abierta, y el empleado elige pago completo o
+adelanto de al menos 50 \%. Al crear el pedido se descuenta el stock y se
+guarda el estado como completo o pendiente. Después, desde el detalle, se
+puede abonar, marcar como hecho, cancelar o registrar el recojo.
+
+\figuml{DetallesTere_Actividades_Pedidos}{act_pedidos}{Diagrama de actividades: pedido reservado con adelanto}{Elaboración propia.}
+
+\paragraph{Ingreso de mercadería.} La Figura~\ref{fig:act_ingreso} es un
+proceso solo del administrador. Si el proveedor es nuevo, se registra con
+nombre y teléfono; luego se elige el proveedor y la fecha, y se agregan las
+líneas con artículo, cantidad y precio de compra. El sistema valida que haya
+al menos un artículo válido, registra el ingreso como una transacción y
+actualiza el stock y el precio de compra.
+
+\figuml{DetallesTere_Actividades_IngresoMercaderia}{act_ingreso}{Diagrama de actividades: ingreso de mercadería}{Elaboración propia.}
+
+\paragraph{Gestión de inventario y stock.} En la
+Figura~\ref{fig:act_inventario}, el usuario busca o selecciona un artículo y
+decide si crea uno nuevo, edita sus datos o ajusta el stock sumando o
+restando con un motivo. El servidor valida los datos; si hay error, muestra el
+mensaje y conserva lo que la persona había escrito, y si todo está bien
+guarda los cambios en una transacción y actualiza stock y precios.
+
+\figuml{DetallesTere_Actividades_Inventario}{act_inventario}{Diagrama de actividades: gestión de inventario y stock}{Elaboración propia. El precio de compra solo lo edita el administrador.}
+
+\subsection{Introducción}
+
+\subsubsection{Propósito}
+
+Este capítulo describe cómo se construyó el sistema: el modelo de la base de
+datos y los diagramas UML que muestran cómo se trabaja hoy (AS-IS) y cómo se
+trabaja con el sistema (TO-BE), de modo que sirvan de guía para la
+implementación.
+
+\subsubsection{Alcance}
+
+El proyecto comprende el diseño y la construcción de un sistema web para la
+gestión interna de la piñatería: caja, cotizaciones, búsqueda con términos
+equivalentes, inventario de productos, materiales y arreglos, ingresos y
+ajustes de mercadería, proveedores, pedidos reservados, reportes y usuarios.
+Los entregables son cuatro: (a) este informe, (b) la base de datos
+\texttt{DetallesTereDB} de 22 tablas para SQL Server 2019, (c) los diagramas
+UML de casos de uso, actividades y secuencia, y (d) el sistema web con sus
+pantallas funcionando.
+
+Quedan fuera el comercio electrónico, la emisión de boletas o facturas
+electrónicas, el cálculo del IGV y el registro de datos personales de
+clientes más allá del nombre y el celular en cotizaciones y pedidos
+reservados. Como restricciones se consideraron el plazo del semestre, el
+tamaño del equipo (cinco integrantes que también llevan otros cursos) y
+presupuesto cero: no se compró nada ni se recibió pago.
+
+\subsection{Diagrama de caso de uso (AS-IS -- TO-BE)}
+
+En el proceso actual no hay un sistema: el vendedor atiende y cobra, y la
+propietaria anota el inventario, fija los precios y compra la mercadería, todo
+en papel. Como no existe un flujo formal que graficar, el proceso AS-IS se
+resume junto al TO-BE en la Tabla~\ref{tab:asis}, y los diagramas UML
+representan la propuesta.
+
+\begin{table}[H]
+\caption{Comparación del proceso actual (AS-IS) y el propuesto (TO-BE)}\label{tab:asis}
+\centering
+\begin{tabular}{@{}p{2.6cm}p{5.8cm}p{6.1cm}@{}}
+\toprule
+\textbf{Proceso} & \textbf{AS-IS (hoy)} & \textbf{TO-BE (con el sistema)} \\
+\midrule
+Caja & El efectivo se cuenta al final y no se compara con nada. & Apertura con monto inicial y cierre que calcula lo esperado y muestra
+la diferencia. \\[4pt]
+Venta & Se suma a mano y se anota en el cuaderno. & Carrito con búsqueda por sinónimos, total automático, vuelto y descuento
+de stock. \\[4pt]
+Cotización & Se da un precio de palabra. & Se guarda 24 horas y puede
+convertirse en venta. \\[4pt]
+Pedidos & Se apunta el adelanto sin saldo ni fecha clara. & Adelanto mínimo de 50 \%, saldo,
+estados y reglas de cancelación. \\[4pt]
+Inventario & Cuadernos y hojas sueltas, sin criterio único. & Una fila por artículo con stock, unidad,
+mínimo y movimientos. \\[4pt]
+Ingresos & Se anota lo que llega, si se anota. & Registro por proveedor que
+actualiza stock y precio de compra. \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\noindent \textit{Nota.} Elaboración propia, a partir de las entrevistas y la
+observación realizadas en el negocio.
+
+La Figura~\ref{fig:cu} muestra el diagrama de casos de uso del proceso
+propuesto. Los actores son el empleado y el administrador. Los casos de uso
+de color rosado son comunes a ambos roles: iniciar y cerrar sesión, abrir y
+cerrar caja, registrar venta y cotización, gestionar inventario y stock, y
+gestionar pedidos reservados. Registrar venta y cotización incluye
+(\textit{include}) la búsqueda de productos con sinónimos, porque no se puede
+armar un carrito sin buscar. Los de color naranja son exclusivos del
+administrador: modificar el precio de compra (que extiende, mediante
+\textit{extend}, la gestión de inventario), gestionar usuarios y roles, ver
+los reportes diarios y mensuales, registrar ingresos y proveedores, y
+gestionar los términos de búsqueda. Una restricción importante es que el
+empleado solo ve y modifica sus propios pedidos reservados.
+
+\figuml{DetallesTere_CasosDeUso}{cu}{Diagrama de casos de uso TO-BE del sistema DetallesTere}{Elaboración propia. Los casos de uso naranja son
+exclusivos del administrador.}
+
+\subsection{Diagrama de clases}
+
+El modelo de clases describe los datos del negocio como clases con sus
+atributos y las relaciones entre ellas. Se hizo con el modelo
+entidad--relación en la notación de Chen (1976), que representa las cosas
+importantes del negocio como entidades, sus características como atributos y
+su conexión como relaciones (Elmasri \& Navathe, 2016); cada entidad
+corresponde a una clase del sistema. El modelo se levantó a partir de los
+requerimientos de la propietaria y está en la Figura~\ref{fig:modelo_conceptual}.
+
+\figuml{modelo_conceptual}{modelo_conceptual}{Modelo de clases (notación de Chen)}{Elaboración propia.}
+
+\subsubsection{Entidades principales}
+
+Las entidades se agruparon según el proceso del negocio al que pertenecen
+(Tabla~\ref{tab:entidades}). La mayoría coincide con las tablas que luego se
+crean en el diseño lógico.
+
+\begin{table}[H]
+\caption{Entidades del modelo de clases}\label{tab:entidades}
+\centering
+\begin{tabular}{@{}p{4.6cm}p{10.9cm}@{}}
+\toprule
+\textbf{Entidad} & \textbf{Qué representa} \\
+\midrule
+USUARIO & Persona que usa el sistema, con rol de administrador o empleado. \\[4pt]
+CAJA & Apertura y cierre de caja de un usuario, con el efectivo contado, el
+calculado y la diferencia. \\[4pt]
+CATEGORIA & Grupo al que pertenece un artículo (piñatas, velas, insumos fiesta,
+arreglos, etc.). \\[4pt]
+PRODUCTO, MATERIAL, ARREGLO & Los tres tipos de artículo. Un producto se vende
+tal cual, un material se usa para armar arreglos (y puede venderse), y un arreglo
+se arma con componentes. \\[4pt]
+INVENTARIO & Existencia de un artículo: stock actual y mínimo, tipo de almacén y
+unidad de medida. \\[4pt]
+PROVEEDOR & Quien surte la mercadería; solo nombre y celular. \\[4pt]
+INGRESO & Entrada de mercadería de un proveedor al inventario. \\[4pt]
+AJUSTE\_INVENTARIO & Corrección de stock cuando no coincide con lo contado,
+con su motivo. \\[4pt]
+TERMINOS & Palabras y sinónimos que permiten encontrar un artículo con
+distintos nombres. \\[4pt]
+VENTA & Venta confirmada o cotización vigente. \\[4pt]
+CLIENTE & Persona que cotiza o reserva; solo nombre y celular. \\[4pt]
+PEDIDOS & Pedido reservado con adelanto, saldo y fecha de recojo. \\[4pt]
+CREDITO\_CLIENTE & Saldo a favor que queda cuando se cancela un pedido. \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\noindent \textit{Nota.} Elaboración propia. Las entidades de detalle
+(\texttt{DETALLE\_ARREGLO}, \texttt{DETALLE\_VENTA}, \texttt{DETALLE\_PEDIDO},
+etc.) son entidades intermedias que sustituyen relaciones de muchos a muchos y se explican en el diseño lógico.
+
+\subsubsection{Relaciones y reglas del negocio}
+
+Las relaciones del modelo y su cardinalidad se muestran en la
+Tabla~\ref{tab:relaciones}. Todas son de uno a muchos: las relaciones de muchos
+a muchos que aparecen entre, por ejemplo, ventas y artículos se resolvieron
+con entidades intermedias (las de detalle), de modo que en el modelo no queda
+ninguna relación de muchos a muchos.
+
+\small
+\begin{longtable}{@{}p{4.1cm}p{3.3cm}p{4.9cm}p{2.2cm}@{}}
+\caption{Relaciones principales y cardinalidad}\label{tab:relaciones}\\
+\toprule
+\textbf{Entidad A} & \textbf{Relación} & \textbf{Entidad B} & \textbf{Cardinalidad} \\
+\midrule
+\endfirsthead
+\toprule
+\textbf{Entidad A} & \textbf{Relación} & \textbf{Entidad B} & \textbf{Cardinalidad} \\
+\midrule
+\endhead
+\bottomrule
+\endfoot
+USUARIO & abre & CAJA & 1 a N \\
+USUARIO & registra & INGRESO, AJUSTE\_INVENTARIO, TERMINOS & 1 a N \\
+USUARIO & atiende & PEDIDOS & 1 a N \\
+USUARIO & origina & MOVIMIENTO\_INVENTARIO & 1 a N \\
+CAJA & registra & VENTA, DETALLE\_VENTA & 1 a N \\
+VENTA & tiene & DETALLE\_VENTA & 1 a N \\
+CATEGORIA & clasifica & PRODUCTO, MATERIAL, ARREGLO & 1 a N \\
+ARREGLO & se compone en & DETALLE\_ARREGLO & 1 a N \\
+PRODUCTO, MATERIAL & forman parte de & DETALLE\_ARREGLO & 1 a N \\
+PRODUCTO, MATERIAL, ARREGLO & controla & INVENTARIO & 1 a 1 \\
+INVENTARIO & aparece en & DETALLE\_VENTA, DETALLE\_PEDIDO, DETALLE\_INGRESO, DETALLE\_AJUSTE & 1 a N \\
+INVENTARIO & deja & MOVIMIENTO\_INVENTARIO & 1 a N \\
+TERMINOS & se asocia en & DETALLE\_TERMINO & 1 a N \\
+INVENTARIO & se nombra en & DETALLE\_TERMINO & 1 a N \\
+PROVEEDOR & entrega & INGRESO & 1 a N \\
+INGRESO & incluye & DETALLE\_INGRESO & 1 a N \\
+AJUSTE\_INVENTARIO & incluye & DETALLE\_AJUSTE & 1 a N \\
+CLIENTE & reserva & PEDIDOS & 1 a N \\
+CLIENTE & cotiza & DETALLE\_VENTA & 1 a N \\
+PEDIDOS & incluye & DETALLE\_PEDIDO & 1 a N \\
+PEDIDOS & recibe pagos en & VENTA & 1 a N \\
+CLIENTE & tiene & CREDITO\_CLIENTE & 1 a N \\
+\end{longtable}
+\normalsize
+
+\noindent \textit{Nota.} Elaboración propia, a partir del esquema de la base de
+datos del sistema.
+
+Además de las relaciones, el modelo recoge reglas que salen de los
+requerimientos: cada artículo tiene una sola fila de inventario; el precio de
+compra y el proveedor solo los ve el administrador; una cotización vence a las
+24 horas; el adelanto de un pedido es de al menos 50 \%; y cada cambio de stock
+deja un movimiento de entrada, salida o ajuste para poder revisarlo después.
+
+\subsection{Diagrama de secuencia (AS-IS -- TO-BE)}
+
+Los diagramas de secuencia muestran los mensajes entre el usuario, el sistema
+y la base de datos en el orden en que ocurren. En todos, el sistema valida
+los datos antes de guardarlos y la base de datos solo responde a lo que el
+sistema le pide. Los recuadros \textit{alt} y \textit{opt} indican caminos
+alternativos u opcionales.
+
+La Figura~\ref{fig:sec_caja} (16 mensajes) muestra la apertura y el cierre de
+caja: el sistema consulta el estado, abre la caja si estaba cerrada y, al
+cerrar, consulta las ventas en efectivo para calcular lo esperado y la
+diferencia.
+
+\figuml{DetallesTere_Secuencia_Caja}{sec_caja}{Diagrama de secuencia: caja (apertura y cierre)}{Elaboración propia.}
+
+La Figura~\ref{fig:sec_venta} (23 mensajes) es el más largo: incluye la
+validación de credenciales, la verificación de caja, la búsqueda con
+sinónimos, el aviso de stock insuficiente, la modificación del total por el
+administrador (opcional), la elección del pago y el registro final de la
+venta, que descuenta el stock y actualiza la caja en una sola operación. Al
+pie del diagrama se aclara que la cotización se guarda con vencimiento de 24
+horas.
+
+\figuml{DetallesTere_Secuencia_Venta}{sec_venta}{Diagrama de secuencia: registro de venta}{Elaboración propia.}
+
+La Figura~\ref{fig:sec_pedidos} (21 mensajes) representa el pedido reservado,
+con dos caminos alternativos (stock insuficiente y caja cerrada), la
+validación del monto del adelanto y las acciones posteriores sobre el pedido.
+
+\figuml{DetallesTere_Secuencia_Pedidos}{sec_pedidos}{Diagrama de secuencia: pedido reservado con adelanto}{Elaboración propia. El stock se aparta al confirmar el pedido.}
+
+La Figura~\ref{fig:sec_ingreso} (13 mensajes) muestra que el ingreso se
+guarda como transacción: o se registra todo o no se registra nada, y recién
+entonces se actualizan el stock y el precio de compra.
+
+\figuml{DetallesTere_Secuencia_IngresoMercaderia}{sec_ingreso}{Diagrama de secuencia: ingreso de mercadería}{Elaboración propia.}
+
+Finalmente, la Figura~\ref{fig:sec_inventario} (11 mensajes) muestra la
+consulta del artículo, la acción de crear, editar o ajustar, y los dos
+caminos posibles según los datos sean válidos o no.
+
+\figuml{DetallesTere_Secuencia_Inventario}{sec_inventario}{Diagrama de secuencia: gestión de inventario y stock}{Elaboración propia.}
+
+\subsection{Diagrama de base de datos}
+
+La base de datos se diseñó de forma relacional para SQL Server 2019 y tiene
+22 tablas, agrupadas por módulo en la Tabla~\ref{tab:tablas}. El modelo se
+apoya en tres ideas. Primera, existe una sola tabla de inventario que apunta
+exactamente a un producto, un material o un arreglo, con un tipo de almacén
+y una unidad de medida escritos por el usuario; así no se duplica el control
+de stock. Segunda, un arreglo se define por sus componentes
+(\texttt{DETALLE\_ARREGLO}), que pueden ser productos o materiales, para
+poder descontarlos al venderlo. Tercera, las cotizaciones no tienen tabla
+propia: son líneas de \texttt{DETALLE\_VENTA} con estado de cotización y
+fecha de vencimiento, y se convierten en venta al confirmarse. Los pedidos
+reservados se guardan en \texttt{PEDIDOS} y \texttt{DETALLE\_PEDIDO}, y los
+saldos a favor que dejan las cancelaciones, en \texttt{CREDITO\_CLIENTE}. La
+Figura~\ref{fig:bd} muestra el modelo completo.
+
+\begin{table}[H]
+\caption{Tablas de la base de datos por módulo}\label{tab:tablas}
+\centering
+\begin{tabular}{@{}p{4.2cm}p{10.3cm}@{}}
+\toprule
+\textbf{Módulo} & \textbf{Tablas} \\
+\midrule
+Usuarios y caja & USUARIO, CAJA \\[4pt]
+Catálogo & CATEGORIA, PRODUCTO, MATERIAL, ARREGLO, DETALLE\_ARREGLO \\[4pt]
+Inventario & INVENTARIO, MOVIMIENTO\_INVENTARIO, AJUSTE\_INVENTARIO,
+DETALLE\_AJUSTE, INGRESO, DETALLE\_INGRESO, PROVEEDOR \\[4pt]
+Búsqueda & TERMINOS, DETALLE\_TERMINO \\[4pt]
+Ventas & VENTA, DETALLE\_VENTA \\[4pt]
+Clientes y pedidos & CLIENTE, PEDIDOS, DETALLE\_PEDIDO, CREDITO\_CLIENTE \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\noindent \textit{Nota.} Elaboración propia, a partir del esquema de la base
+de datos del sistema.
+
+\clearpage
+\begin{landscape}
+\figuml{bd}{bd}{Modelo de la base de datos}{El precio de compra y los datos de
+proveedores solo son visibles para el rol administrador.}
+\end{landscape}
+
+\subsubsection{Diseño lógico}
+
+El diseño lógico traduce el modelo de clases a tablas, columnas y claves del
+modelo relacional (Elmasri \& Navathe, 2016). Para pasar de las entidades a
+las 22 tablas se siguieron cuatro reglas:
+
+\begin{itemize}
+    \item Cada entidad se convierte en una tabla con una clave primaria (PK)
+    propia, un número entero autoincremental.
+    \item Una relación de uno a muchos se resuelve poniendo la clave de la
+    tabla ``uno'' como clave foránea (FK) en la tabla ``muchos''. Por ejemplo,
+    \texttt{CAJA} lleva la FK del \texttt{USUARIO} que la abrió.
+    \item El modelo no tiene relaciones de muchos a muchos: ya se resolvieron
+    con entidades intermedias. Las tablas de detalle (\texttt{DETALLE\_ARREGLO},
+    \texttt{DETALLE\_VENTA}, \texttt{DETALLE\_PEDIDO}, \texttt{DETALLE\_INGRESO},
+    \texttt{DETALLE\_AJUSTE} y \texttt{DETALLE\_TERMINO}) tienen PK propia (por
+    ejemplo, \texttt{ID\_DETALLE\_VENTA}) y llevan las FK de las dos tablas que
+    unen. Tener PK propia permite que una misma venta incluya el mismo artículo
+    en dos líneas distintas.
+    \item La tabla \texttt{INVENTARIO} guarda una FK hacia producto, material o
+    arreglo, con una restricción \texttt{CHECK} que obliga a que apunte a
+    exactamente uno de los tres.
+\end{itemize}
+
+\paragraph{Normalización hasta la tercera forma normal.}
+
+Las 22 tablas cumplen hasta la tercera forma normal (3FN). La
+Tabla~\ref{tab:normal} muestra cómo se cumple cada forma con ejemplos del
+esquema.
+
+\begin{table}[H]
+\caption{Cumplimiento de la 1FN, 2FN y 3FN}\label{tab:normal}
+\centering
+\begin{tabular}{@{}p{1.6cm}p{4.6cm}p{8.3cm}@{}}
+\toprule
+\textbf{Forma} & \textbf{Qué exige} & \textbf{Cómo se cumple} \\
+\midrule
+1FN & Valores atómicos, sin grupos repetidos y con clave primaria. &
+Cada columna guarda un solo dato (en \texttt{USUARIO}, nombre y apellido van
+separados). Las líneas repetidas de una venta, un pedido, un ingreso o un ajuste
+van en tablas de detalle y no en columnas repetidas. Toda tabla tiene PK. \\[4pt]
+2FN & Cada columna depende de toda la clave. &
+Todas las PK son un solo entero, así que no hay dependencias parciales. Las
+tablas de detalle usan una PK propia y no una clave compuesta. \\[4pt]
+3FN & Ninguna columna depende de otra que no sea la clave. &
+Cada dato descriptivo se guarda una sola vez en la tabla a la que pertenece y se
+enlaza por FK: el nombre de la categoría en \texttt{CATEGORIA}, el proveedor en
+\texttt{PROVEEDOR}, la palabra de búsqueda en \texttt{TERMINOS} y las
+existencias en \texttt{INVENTARIO}. \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\noindent \textit{Nota.} Elaboración propia, a partir del esquema de la base de
+datos del sistema.
+
+Algunos valores se guardan aunque podrían calcularse, como \texttt{COSTO\_UNITARIO}
+y \texttt{SUBTOTAL} en las líneas de venta y de pedido, o el \texttt{TOTAL} de la
+venta. Se hace a propósito: el precio de venta puede cambiar después y la venta
+registrada debe conservar el valor con el que se cobró. Del mismo modo, el
+pedido guarda el nombre de quien paga y el celular tal como los dio el cliente al
+reservar. La Tabla~\ref{tab:fk} resume las claves foráneas del modelo.
+
+\begin{table}[H]
+\caption{Claves foráneas del modelo lógico}\label{tab:fk}
+\centering
+\begin{tabular}{@{}p{5.2cm}p{5.2cm}p{4.1cm}@{}}
+\toprule
+\textbf{Tabla hija} & \textbf{Referencia a} & \textbf{Para qué sirve} \\
+\midrule
+CAJA & USUARIO & Quién abrió la caja. \\[3pt]
+VENTA & CAJA, PEDIDOS & Caja de la venta y pedido que se paga. \\[3pt]
+DETALLE\_VENTA & VENTA, INVENTARIO, CLIENTE, CAJA & Qué se vendió o cotizó. \\[3pt]
+PRODUCTO, MATERIAL, ARREGLO & CATEGORIA & Clasificar el artículo. \\[3pt]
+INVENTARIO & PRODUCTO, MATERIAL, ARREGLO & Stock de un solo artículo. \\[3pt]
+DETALLE\_ARREGLO & ARREGLO, PRODUCTO, MATERIAL & Componentes de un arreglo. \\[3pt]
+TERMINOS & USUARIO & Quién registró la palabra. \\[3pt]
+DETALLE\_TERMINO & TERMINOS, INVENTARIO & Qué palabra encuentra qué artículo. \\[3pt]
+MOVIMIENTO\_INVENTARIO & USUARIO, INVENTARIO & Historial de entradas, salidas y ajustes. \\[3pt]
+INGRESO & PROVEEDOR, USUARIO & Quién surtió y quién registró. \\[3pt]
+DETALLE\_INGRESO & INGRESO, INVENTARIO & Qué llegó y en qué cantidad. \\[3pt]
+AJUSTE\_INVENTARIO & USUARIO & Quién hizo el ajuste. \\[3pt]
+DETALLE\_AJUSTE & AJUSTE\_INVENTARIO, INVENTARIO & Qué se corrigió. \\[3pt]
+PEDIDOS & CLIENTE, USUARIO & Quién reserva y quién atiende. \\[3pt]
+DETALLE\_PEDIDO & PEDIDOS, INVENTARIO & Qué artículos tiene el pedido. \\[3pt]
+CREDITO\_CLIENTE & CLIENTE, INVENTARIO, USUARIO & Saldo a favor y artículo canjeado. \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\noindent \textit{Nota.} Elaboración propia, a partir del esquema de la base de
+datos del sistema.
+
+\paragraph{Diseño físico.}
+
+El diseño físico es la implementación del modelo lógico en un gestor concreto.
+Aquí se usó SQL Server 2019 con una base de datos llamada
+\texttt{DetallesTereDB}. Las decisiones principales fueron las siguientes:
+
+\begin{itemize}
+    \item \textbf{Claves.} Las claves primarias son números enteros con
+    autoincremento (\texttt{INT IDENTITY(1,1)}), por ser rápidos de comparar y
+    fáciles de relacionar.
+    \item \textbf{Tipos de dato.} Texto con \texttt{VARCHAR}, dinero con
+    \texttt{DECIMAL(10,2)} para no perder céntimos, cantidades y stock con
+    \texttt{INT}, y fechas y horas con \texttt{DATETIME2}, necesarias para el
+    vencimiento de 24 horas de las cotizaciones y los plazos de los pedidos.
+    La fecha de recojo y la de ingreso usan \texttt{DATE}, y el estado del
+    usuario, \texttt{BIT}.
+    \item \textbf{Collation.} La base usa \texttt{Modern\_Spanish\_CI\_AI}: la
+    ``ñ'' cuenta como letra propia y las búsquedas ignoran tildes y
+    mayúsculas, algo útil para la búsqueda de productos.
+    \item \textbf{Restricciones.} Se usaron claves foráneas para que no existan
+    detalles sin su cabecera. Con \texttt{CHECK} se limitan el rol (administrador
+    o empleado), los montos (entre 0 y 1,000,000), el stock (no negativo), las
+    cantidades (mayores que 0) y los estados de la venta, del pedido y del pago, y
+    se obliga a que el inventario y el detalle de arreglo apunten a un solo
+    artículo. Con \texttt{UNIQUE} no se repiten el nombre de usuario, el correo,
+    la palabra de un término ni el par término--artículo.
+    \item \textbf{Índices.} Además de los índices que SQL Server crea para las
+    claves y las restricciones \texttt{UNIQUE}, se definió un índice único
+    filtrado (\texttt{UX\_CAJA\_ABIERTA}) que permite una sola caja abierta por
+    usuario.
+    \item \textbf{Seguridad.} La contraseña se guarda en la columna
+    \texttt{CONTRASENA} con \textit{hash} BCrypt, nunca en texto plano. El precio
+    de compra y los datos de proveedores se entregan solo a las sesiones con rol
+    de administrador; el empleado recibe únicamente lo que necesita para vender.
+    \item \textbf{Respaldos.} Se recomienda una copia de respaldo diaria de la
+    base de datos, incluida en el mantenimiento.
+\end{itemize}
+
+\paragraph{Implementación de la base de datos.}
+
+La base de datos \texttt{DetallesTereDB} se creó en SQL Server 2019 a partir del
+diseño físico. El script contiene la creación de las 22
+tablas con sus claves, restricciones e índices. Se incluye completo en el
+Listado~\ref{lst:bd}.
+
+\IfFileExists{01_schema_DetallesTereDB.sql}{%
+  \lstinputlisting[caption={Script SQL de \texttt{DetallesTereDB}},label={lst:bd}]{01_schema_DetallesTereDB.sql}}{%
+  \begin{center}\fbox{\parbox{0.85\textwidth}{\centering\vspace{1.2cm}\textit{Insertar aquí el archivo \texttt{01\_schema\_DetallesTereDB.sql}}\vspace{1.2cm}}}\end{center}\captionof{lstlisting}{Script SQL de \texttt{DetallesTereDB}}\label{lst:bd}}
+
+\subsection{Capturas del sistema}
+
+El sistema sigue una arquitectura MVC en Java con JSP: las vistas son páginas
+JSP, los controladores reciben las acciones del usuario y el modelo se
+conecta a SQL Server. Se corre sobre Apache Tomcat. Cada pantalla se mostró a
+la propietaria antes de seguir con la siguiente. El diseño usa una paleta de
+colores guinda y naranja, letras grandes y botones amplios, pensando en que
+también lo use una persona de 70 años, y se adapta a computadora, tablet y
+celular. El menú tiene nueve opciones: Inicio, Caja, Venta, Pedidos,
+Inventario, Ingresos, Términos, Reportes y Usuarios. La
+Tabla~\ref{tab:menu} indica qué hace cada una y quién puede entrar.
+
+\begin{table}[H]
+\caption{Opciones del menú y permisos por rol}\label{tab:menu}
+\centering
+\begin{tabular}{@{}p{2.6cm}p{8.4cm}p{1.7cm}p{1.8cm}@{}}
+\toprule
+\textbf{Opción} & \textbf{Qué permite} & \textbf{Admin.} & \textbf{Empleado} \\
+\midrule
+Inicio & Panel con tarjetas hacia cada módulo. & Sí & Sí \\[3pt]
+Caja & Abrir y cerrar caja, cobrar con Yape o efectivo. & Sí & Sí \\[3pt]
+Venta & Armar el carrito, cotizar y confirmar la venta. & Sí & Sí \\[3pt]
+Pedidos & Pedidos reservados, adelantos y recojos. & Sí & Sí (solo los suyos) \\[3pt]
+Inventario & Ver y registrar artículos con su stock. & Sí & Sí (sin costo) \\[3pt]
+Ingresos & Proveedores y entradas de mercadería. & Sí & No \\[3pt]
+Términos & Palabras y sinónimos de búsqueda. & Sí & No \\[3pt]
+Reportes & Resumen diario y mensual de ingresos y ventas. & Sí & No \\[3pt]
+Usuarios & Crear usuarios y definir su rol. & Sí & No \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\noindent \textit{Nota.} Elaboración propia, a partir de los requerimientos de
+la propietaria.
+
+\subsubsection{Ingreso y panel de inicio}
+
+Al ingresar con su usuario y contraseña, la persona llega al panel de inicio,
+que saluda según la hora del día y muestra una tarjeta por cada módulo con una
+explicación corta. En la primera versión (Sprint 0) solo estaban los módulos
+ya construidos (Figura~\ref{fig:fase0-panel-login-ok.png}); conforme avanzaron los
+sprints se fueron agregando las demás tarjetas
+(Figura~\ref{fig:fase7-login.png}).
+
+\figpant{fase0-panel-login-ok.png}{0.88\textwidth}{Panel de inicio en el Sprint 0}{Captura del sistema. Solo aparecen los módulos disponibles en esa etapa.}
+
+\figpant{fase7-login.png}{0.88\textwidth}{Panel de inicio del administrador con todos los módulos}{Captura del sistema. En ancho mediano el menú superior se acomoda en dos filas.}
+
+\subsubsection{Menú lateral y uso en celular}
+
+En el último sprint el menú superior se cambió por un panel lateral, más fácil
+de leer y de tocar. En computadora el panel puede mostrarse completo
+(Figura~\ref{fig:fase7-panel-lateral.png}) o plegarse para mostrar solo los íconos
+y dar más espacio al contenido (Figura~\ref{fig:fase7-panel-plegado.png}). En el
+celular el panel se convierte en un cajón que se abre desde un botón
+(Figura~\ref{fig:fase7-cajon-celular.png}).
+
+\figpant{fase7-panel-lateral.png}{0.88\textwidth}{Panel lateral desplegado}{Captura del sistema.}
+
+\figpant{fase7-panel-plegado.png}{0.88\textwidth}{Panel lateral plegado}{Captura del sistema. Solo se ven los íconos y las iniciales ``DT'' del negocio.}
+
+\figpant{fase7-cajon-celular.png}{0.36\textwidth}{Menú tipo cajón en celular}{Captura del sistema en pantalla de celular.}
+
+\subsubsection{Inventario}
+
+El inventario muestra una tabla con el nombre, la clase (producto, material o
+arreglo), la categoría, el lugar de almacén, la unidad, el stock, el stock
+mínimo, el precio de venta y el precio de costo, con botones para editar y
+ajustar el stock. Arriba hay un buscador por nombre o por término
+(Figura~\ref{fig:fase1-inventario-lista-final.png}). Como el administrador es
+quien ve el costo, esa columna no aparece para el empleado.
+
+\figpant{fase1-inventario-lista-final.png}{0.88\textwidth}{Lista de inventario con buscador}{Captura del sistema con perfil de administrador.}
+
+Para registrar un artículo se elige primero si es producto, material o arreglo,
+y luego se completan el nombre, el tipo, la categoría, la unidad de medida o
+empaque, cómo se guarda, el stock mínimo y el stock inicial. Si falta un dato
+obligatorio, el sistema avisa con un mensaje claro y conserva lo que la persona
+ya había escrito, para que no tenga que llenar todo otra vez
+(Figura~\ref{fig:fase1-error-validacion.png}). Cuando todo está correcto, aparece un
+mensaje verde de confirmación y el artículo ya figura en la lista
+(Figura~\ref{fig:fase1-inventario-crud-ok.png}).
+
+\figpant{fase1-error-validacion.png}{0.88\textwidth}{Formulario de nuevo artículo con mensaje de validación}{Captura del sistema. El mensaje pide elegir una categoría o escribir una nueva y los datos ingresados se conservan.}
+
+\figpant{fase1-inventario-crud-ok.png}{0.88\textwidth}{Artículo guardado en el inventario}{Captura del sistema.}
+
+\subsubsection{Permisos por rol}
+
+Si un empleado intenta entrar a una sección reservada al administrador, por
+ejemplo escribiendo la dirección a mano, el sistema bloquea el acceso y muestra
+una pantalla sencilla con el mensaje ``Algo salió mal'' y un botón para volver
+al inicio (Figura~\ref{fig:fase7-403-empleado.png}). Así la información de
+costos, proveedores y reportes queda protegida, como pide el requerimiento de
+seguridad.
+
+\figpant{fase7-403-empleado.png}{0.62\textwidth}{Pantalla de acceso no permitido para el empleado}{Captura del sistema.}
+
+\clearpage
+
+% ============================================================
+%  CAPÍTULO IV: METODOLOGÍA DE INVESTIGACIÓN
+% ============================================================
+\begin{center}
+  \textbf{CAPÍTULO IV}
+\end{center}
+\vspace{0.3cm}
+
+\section{Metodología de investigación}
+
+\subsection{Diseño metodológico}
+
+\subsubsection{Tipo de investigación}
+
+La investigación es de tipo descriptiva, porque busca describir cómo se
+lleva hoy el control del inventario, los precios y las ventas en la
+piñatería, y cómo quedaría con el sistema propuesto, sin manipular ninguna
+variable. Es también aplicada, ya que sus resultados se materializan en un
+sistema informático diseñado para resolver un problema práctico del
+negocio. El enfoque es cualitativo, apoyado en técnicas de recolección de
+información no estructuradas (entrevista, observación directa y revisión
+documental), con descripciones y comparaciones cualitativas de los
+procesos AS-IS y TO-BE.
+
+\subsubsection{Nivel de investigación}
+
+El nivel es descriptivo: se detallan las características del proceso actual,
+los problemas detectados y los requerimientos del sistema propuesto. No se
+busca establecer relaciones de causa ni efecto entre variables, sino dejar
+registrado, con la mayor precisión posible, el estado de la gestión manual
+y la propuesta que la sustituye. El estudio corresponde a un diseño no
+experimental, porque las observaciones se hicieron sobre el negocio tal como
+funciona, sin intervención del investigador.
+
+\subsection{Población y muestra}
+
+\subsubsection{Población}
+
+La población del estudio está conformada por los procesos de gestión del
+negocio objeto de estudio: ventas, control de inventario, ingreso de
+mercadería, elaboración de arreglos y manejo de caja, tal como se ejecutan
+actualmente en la piñatería, junto con las personas que los intervienen
+(propietaria y personal de ventas).
+
+\subsubsection{Muestra}
+
+Por tratarse de un estudio de caso, la muestra corresponde a la totalidad de
+la población: se analizaron los cinco procesos descritos y a las dos
+personas que trabajan en el negocio. La selección fue intencional, dado que
+la piñatería es el único caso de estudio accesible que reúne las
+características buscadas (MYPE de venta presencial con gestión manual de
+inventario y ventas).
+
+\subsection{Técnicas e instrumentos de recolección de datos}
+
+Para levantar la información se usaron las técnicas de la
+Tabla~\ref{tab:tecnicas}.
+
+\begin{table}[H]
+\caption{Técnicas e instrumentos de recolección de datos}\label{tab:tecnicas}
+\centering
+\begin{tabular}{@{}p{4.5cm}p{4.5cm}p{5.5cm}@{}}
+\toprule
+\textbf{Técnica} & \textbf{Instrumento} & \textbf{Para qué se usó} \\
+\midrule
+Entrevista & Guía de preguntas & Conocer cómo compra, vende y
+fija precios la propietaria. \\[4pt]
+Observación directa & Notas de campo & Ver cómo se atiende
+al cliente y cómo se arma un arreglo. \\[4pt]
+Revisión documental & Cuadernos y hojas de cálculo del negocio & Identificar
+cómo se registra hoy el inventario y las ventas. \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\noindent \textit{Nota.} Elaboración propia.
+
+\subsection{Diseño de recolección de datos}
+
+La recolección se planificó en tres momentos. Primero, una visita de
+reconocimiento en la que se recorrió el local y se tomó nota de cómo se
+organiza el almacén y cómo se atiende al cliente (observación directa).
+Segundo, una entrevista con la propietaria usando una guía de preguntas
+abiertas sobre la compra, los precios, las ventas y los pedidos reservados.
+Tercero, la revisión de los cuadernos y hojas de cálculo en que el negocio
+registra su inventario y sus ventas (revisión documental), de donde salieron
+los ejemplos de productos que se compran por paquete y se venden por unidad.
+
+La información recogida se transcribió en notas de campo, se comparó entre
+sí para detectar contradicciones y se consensuó con la propietaria en una
+segunda visita, donde se validaron los algoritmos AS-IS antes de pasar al
+modelado.
+
+\subsection{Procesamiento y análisis de datos}
+
+Los datos se procesaron de forma cualitativa. Primero se sintetizó el
+sistema existente: se describió el proceso actual y se escribieron los
+algoritmos de ventas, inventario, ingreso de mercadería y arreglos en
+lenguaje natural. Luego se clasificaron los problemas detectados (stock por
+unidad y por paquete, productos sin código, materiales de arreglos, precios
+y caja, pedidos reservados) y, frente a cada uno, se definió el
+requerimiento del sistema que lo resuelve.
+
+Con los requerimientos validados se construyó el modelo de datos de 22
+tablas y los diagramas UML (casos de uso, actividades y secuencia), que
+constituyen la representación gráfica del análisis. Finalmente, los
+requerimientos se agruparon en módulos e historias de usuario para
+planificar el desarrollo por sprints (Capítulo V), y se contrastaron con el
+sistema construido para verificar que cada uno quedara atendido, como se
+muestra en la trazabilidad del Anexo A.
+
+\subsection{Aspectos éticos}
+
+El estudio se realizó con el consentimiento de la propietaria del negocio,
+quien autorizó el acceso a su local, a sus registros y a la información de
+los procesos. Los datos recogidos se usaron exclusivamente con fines
+académicos y no se publicó información identificable de clientes, ya que,
+como se señaló, el negocio solo maneja nombre y celular en cotizaciones y
+pedidos reservados, y esos datos no forman parte de este documento.
+
+El sistema fue diseñado respetando la confidencialidad de la información
+del negocio: los precios de compra, los datos de proveedores y los reportes
+económicos son visibles solo para el rol administrador. No se recolectaron
+datos sensibles de las personas participantes, y el acceso al sistema está
+protegido con autenticación y control de roles.
+
+\clearpage
+
+% ============================================================
+%  CAPÍTULO V: ADMINISTRACIÓN DE LA INVESTIGACIÓN
+% ============================================================
+\begin{center}
+  \textbf{CAPÍTULO V}
+\end{center}
+\vspace{0.3cm}
+
+\section{Administración de la investigación}
+
+\subsection{Recursos humanos}
+
+El equipo está formado por un Scrum Master y cuatro integrantes de
+desarrollo, y la propietaria participa como Product Owner. Ninguno recibió
+remuneración (Tabla~\ref{tab:rrhh}).
+
+\begin{table}[H]
+\caption{Recursos humanos del proyecto}\label{tab:rrhh}
+\centering
+\begin{tabular}{@{}p{5cm}rrr@{}}
+\toprule
+\textbf{Rol} & \textbf{Personas} & \textbf{Horas c/u} & \textbf{Costo (S/)} \\
+\midrule
+Scrum Master & 1 & 128 & 0.00 \\
+Equipo de desarrollo & 4 & 128 & 0.00 \\
+Product Owner (propietaria) & 1 & -- & 0.00 \\
+\midrule
+\multicolumn{3}{@{}l}{\textbf{Total recursos humanos}} & \textbf{0.00} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\noindent \textit{Nota.} Elaboración propia. Las horas son las mismas de la
+Tabla~\ref{tab:desarrollo} vistas por rol.
+
+En lo operativo, el sistema es aceptable porque la propietaria participó
+desde el inicio y pidió cada una de las funciones. El diseño se pensó para
+que lo use sin dificultad una persona de 70 años: letras grandes, botones
+claros, un panel de inicio con tarjetas por módulo y mensajes cortos. Los dos
+perfiles de acceso (administrador y empleado) coinciden con las dos formas en
+que ya se reparte el trabajo en el negocio, así que nadie aprende un rol
+nuevo. Como riesgo, el personal acostumbrado al cuaderno necesitará una breve
+capacitación y un periodo de adaptación, que se cubre con el costo de
+mantenimiento descrito más adelante.
+
+\subsection{Recursos materiales}
+
+El sistema es viable en lo técnico porque se apoya en herramientas de código
+abierto o gratuitas y de uso extendido: Java (Adoptium 25 LTS) con JSP para
+las pantallas y la lógica, Apache NetBeans como entorno de desarrollo, XAMPP
+como entorno de servidor local, SQL Server 2019 Developer Edition para la base
+de datos y Git para guardar las versiones. Hoy el sistema corre de forma local
+en la computadora de administración del negocio, y se planea desplegarlo en
+Oracle Cloud Infrastructure con su capa Always Free, sin costo, para poder
+entrar desde cualquier dispositivo. El negocio solo necesita una computadora,
+una tablet o un celular con navegador y conexión a internet, equipos que según
+el diagnóstico ya tiene. Además, el equipo ya había trabajado con SQL Server
+en el curso, lo que reduce el riesgo de no poder construir el modelo de datos.
+
+El proyecto no tuvo ningún costo. Los equipos del negocio ya existían, todas
+las herramientas usadas son de código abierto o gratuitas, y los integrantes
+del equipo no recibieron pago alguno por su trabajo. La
+Tabla~\ref{tab:hardware} y la Tabla~\ref{tab:software} detallan los recursos
+materiales.
+
+\begin{table}[H]
+\caption{Costo de hardware}\label{tab:hardware}
+\centering
+\begin{tabular}{@{}p{6.4cm}rrr@{}}
+\toprule
+\textbf{Equipo} & \textbf{Cant.} & \textbf{Unitario (S/)} & \textbf{Total (S/)} \\
+\midrule
+Computadora, tablet y celular del negocio (ya disponibles) & 3 & 0.00 & 0.00 \\
+\midrule
+\multicolumn{3}{@{}l}{\textbf{Total hardware}} & \textbf{0.00} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\noindent \textit{Nota.} Elaboración propia.
+
+\begin{table}[H]
+\caption{Costo de software y alojamiento}\label{tab:software}
+\centering
+\begin{tabular}{@{}p{6.4cm}rrr@{}}
+\toprule
+\textbf{Concepto} & \textbf{Cant.} & \textbf{Unitario (S/)} & \textbf{Total (S/)} \\
+\midrule
+Java Adoptium 25 LTS & 1 & 0.00 & 0.00 \\
+XAMPP & 1 & 0.00 & 0.00 \\
+SQL Server 2019 Developer Edition & 1 & 0.00 & 0.00 \\
+Apache NetBeans, Git, Overleaf & 3 & 0.00 & 0.00 \\
+Alojamiento en OCI Always Free (por mes) & 12 & 0.00 & 0.00 \\
+\midrule
+\multicolumn{3}{@{}l}{\textbf{Total software}} & \textbf{0.00} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\noindent \textit{Nota.} Elaboración propia.
+
+No se gastó en materiales para el desarrollo del proyecto, por lo que su costo
+es de S/ 0.00.
+
+\subsection{Presupuesto}
+
+El proyecto se desarrolló con presupuesto cero: no se compró nada ni se
+recibió pago. En consecuencia, todas las partidas de esta sección son de
+S/ 0.00; se presentan igual para dejar constancia de que se revisó cada una.
+
+\paragraph{Costo de inversión}
+
+La Tabla~\ref{tab:inversion} resume la inversión del proyecto.
+
+\begin{table}[H]
+\caption{Resumen del costo de inversión}\label{tab:inversion}
+\centering
+\begin{tabular}{@{}p{9cm}r@{}}
+\toprule
+\textbf{Partida} & \textbf{Costo (S/)} \\
+\midrule
+Hardware & 0.00 \\
+Software y alojamiento & 0.00 \\
+Desarrollo y recursos humanos & 0.00 \\
+Materiales & 0.00 \\
+\midrule
+\textbf{Inversión total} & \textbf{0.00} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\noindent \textit{Nota.} Elaboración propia.
+
+\paragraph{Costo de desarrollo}
+
+El desarrollo lo hizo el equipo como parte del curso, sin recibir pago. Cada
+integrante dedicó unas 8 horas por semana durante 16 semanas; con cinco
+integrantes son 80 horas por sprint y 640 horas en total, sin costo en dinero
+(Tabla~\ref{tab:desarrollo}).
+
+\begin{table}[H]
+\caption{Esfuerzo y costo de desarrollo por sprint}\label{tab:desarrollo}
+\centering
+\begin{tabular}{@{}p{7cm}rr@{}}
+\toprule
+\textbf{Sprint} & \textbf{Horas} & \textbf{Costo (S/)} \\
+\midrule
+Sprint 0 -- Base, ingreso y panel & 80 & 0.00 \\
+Sprint 1 -- Inventario & 80 & 0.00 \\
+Sprint 2 -- Caja y venta & 80 & 0.00 \\
+Sprint 3 -- Cotizaciones y búsqueda & 80 & 0.00 \\
+Sprint 4 -- Ingresos y proveedores & 80 & 0.00 \\
+Sprint 5 -- Pedidos reservados & 80 & 0.00 \\
+Sprint 6 -- Reportes y usuarios & 80 & 0.00 \\
+Sprint 7 -- Interfaz, permisos y pruebas & 80 & 0.00 \\
+\midrule
+\textbf{Total desarrollo} & \textbf{640} & \textbf{0.00} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\noindent \textit{Nota.} Elaboración propia. Al ser un trabajo académico, nadie
+recibió pago.
+
+\paragraph{Costo de mantenimiento del software}
+
+Después de entregado, el sistema necesita corregir errores, hacer copias de
+respaldo de la base de datos y atender pequeños cambios. Como el alojamiento en
+OCI Always Free no genera costo y el equipo no cobra por este soporte, el costo
+de mantenimiento es de S/ 0.00.
+
+\paragraph{Análisis costo-beneficio}
+
+Los beneficios no son ventas nuevas seguras, sino pérdidas que el negocio deja
+de tener y tiempo que ahorra. Se estimaron tres, que suman S/ 634.00 al mes
+(Tabla~\ref{tab:beneficios}).
+
+\begin{table}[H]
+\caption{Beneficios mensuales estimados}\label{tab:beneficios}
+\centering
+\begin{tabular}{@{}p{10cm}r@{}}
+\toprule
+\textbf{Beneficio} & \textbf{S/ por mes} \\
+\midrule
+Pérdidas evitadas por errores de stock y de precios & 250.00 \\
+Tiempo ahorrado en cálculos y cierre de caja (1.5 h al día, 26 días, a S/ 6.00 la hora) & 234.00 \\
+Ventas que se recuperan por avisar a tiempo cuando un producto se agota & 150.00 \\
+\midrule
+\textbf{Total mensual} & \textbf{634.00} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\noindent \textit{Nota.} Elaboración propia, a partir de lo comentado por la
+propietaria. Son estimaciones que deben confirmarse con el uso real.
+
+Con S/ 634.00 al mes, el beneficio anual es de S/ 7,608.00 y en tres años
+llega a S/ 22,824.00. Como los costos del proyecto son de S/ 0.00, la
+relación beneficio/costo no se puede calcular (sería una división entre cero)
+y no hay periodo de recuperación: el negocio obtiene los beneficios sin haber
+invertido dinero. Por eso el proyecto se considera económicamente factible.
+
+\subsection{Cronograma}
+
+Para organizar el desarrollo se usó una metodología basada en Scrum, el
+marco ágil que divide el trabajo en ciclos cortos llamados sprints, al final
+de cada uno de los cuales se obtiene una parte del sistema que ya funciona
+(Schwaber \& Sutherland, 2020). Se eligió porque los requerimientos de la
+piñatería se fueron aclarando durante las conversaciones con la propietaria
+(por ejemplo, las reglas de los pedidos reservados), y resultaba más práctico
+construir y mostrar módulos pequeños que esperar a tenerlo todo terminado.
+
+Se dice que la metodología está \textit{basada en} Scrum, y no que es Scrum
+completo, porque se adaptó a las condiciones del equipo: los sprints duraron
+dos semanas, las reuniones diarias se reemplazaron por coordinaciones breves
+(por chat y en clase) y la propietaria no estuvo todos los días, solo en la
+revisión de cada sprint. El reparto de roles, los eventos y el Product
+Backlog priorizado se presentan en el Anexo B.
+
+El proyecto se planificó en ocho sprints de dos semanas (16 semanas en total),
+numerados del 0 al 7. El Sprint 0 dejó lista la base del sistema (ingreso y
+panel de inicio) y el último se dedicó a mejorar la interfaz y revisar los
+permisos por rol. La Tabla~\ref{tab:sprints} detalla qué se construyó en cada
+uno y la Figura~\ref{fig:gantt} los muestra en el tiempo.
+
+\begin{table}[H]
+\caption{Sprints del proyecto}\label{tab:sprints}
+\centering
+\begin{tabular}{@{}p{1.6cm}p{2.3cm}p{10.6cm}@{}}
+\toprule
+\textbf{Sprint} & \textbf{Semanas} & \textbf{Qué se construyó} \\
+\midrule
+0 & 1 -- 2 & Base del sistema, ingreso con usuario y contraseña, panel de
+inicio y roles. \\[4pt]
+1 & 3 -- 4 & Inventario: registro, edición y ajuste de productos, materiales y
+arreglos, con categorías y validaciones. \\[4pt]
+2 & 5 -- 6 & Caja y venta: apertura y cierre, carrito, pago con Yape o efectivo
+y cálculo del vuelto. \\[4pt]
+3 & 7 -- 8 & Cotizaciones de 24 horas y búsqueda con términos equivalentes. \\[4pt]
+4 & 9 -- 10 & Ingresos de mercadería, proveedores y ajustes de inventario. \\[4pt]
+5 & 11 -- 12 & Pedidos reservados: adelanto, saldo, edición y reglas de
+cancelación. \\[4pt]
+6 & 13 -- 14 & Reportes diarios y mensuales, y administración de usuarios. \\[4pt]
+7 & 15 -- 16 & Mejora de la interfaz (panel lateral, uso en celular), revisión
+de permisos por rol y pruebas finales. \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\noindent \textit{Nota.} Elaboración propia.
+
+\begin{figure}[H]
+\caption{Cronograma del proyecto por sprints}\label{fig:gantt}
+\centering
+\begin{tikzpicture}[x=0.62cm, y=-0.6cm, font=\scriptsize]
+  \foreach \w in {1,...,16} {
+    \node at (\w-0.5,-0.6) {\w};
+    \draw[gray!40] (\w-1,-0.2) -- (\w-1,8.1);
+  }
+  \draw[gray!40] (16,-0.2) -- (16,8.1);
+  \node[anchor=east] at (-0.2,-0.6) {\textbf{Semana}};
+  \foreach \s in {0,...,7} {
+    \node[anchor=east] at (-0.2,\s+0.4) {Sprint \s};
+    \fill[black!65] ({2*\s},\s+0.1) rectangle ({2*\s+2},\s+0.7);
+  }
+\end{tikzpicture}
+\end{figure}
+\vspace{-6pt}
+\noindent \textit{Nota.} Elaboración propia. Cada barra representa un sprint de
+dos semanas.
+
+\clearpage
+
+% ============================================================
+%  CONCLUSIONES Y RECOMENDACIONES
+% ============================================================
+\phantomsection
+\section*{Conclusiones y recomendaciones}
+\addcontentsline{toc}{section}{Conclusiones y recomendaciones}
+
+\subsection*{Conclusiones}
+
+\begin{itemize}
+    \item Se diagnosticó el proceso actual de la piñatería, que lleva su
+    inventario, precios y ventas en cuadernos y hojas de cálculo sueltas, y se
+    identificaron los problemas principales: stock por unidad y por paquete sin
+    criterio fijo, productos parecidos sin código, materiales que se acaban sin
+    aviso y pedidos reservados sin registro claro.
+    \item Se modeló una base de datos relacional de 22 tablas en SQL Server 2019
+    que representa productos, materiales, arreglos con componentes, términos de
+    búsqueda, cotizaciones, ventas, caja y pedidos reservados, pasando por los
+    diseños conceptual, lógico y físico.
+    \item Se diseñaron y construyeron los módulos de caja, cotización,
+    inventario, ingresos, pedidos reservados, reportes y usuarios, con dos
+    perfiles de acceso, de modo que el precio de compra y los datos de
+    proveedores solo los ve el administrador.
+    \item Se representó el proceso propuesto con once diagramas UML (uno de
+    casos de uso, cinco de actividades y cinco de secuencia), que sirvieron de
+    guía para el desarrollo.
+    \item El trabajo en sprints, con una revisión al final de cada ciclo, permitió
+    mostrar avances a la propietaria y corregir el rumbo a tiempo, por ejemplo en
+    las reglas de los pedidos reservados y en la interfaz.
+    \item El análisis de factibilidad indica que el proyecto es viable en lo
+    técnico, lo operativo y lo económico: se estimaron beneficios por S/ 634.00
+    al mes y el proyecto no tuvo ningún costo (S/ 0.00).
+    \item Sobre la hipótesis, el sistema construido ofrece las herramientas para
+    mejorar el control del stock, los precios y las ventas; sin embargo, comprobar
+    cuánto se reducen los errores requiere medirlo con el negocio ya usando el
+    sistema, algo que queda pendiente.
+\end{itemize}
+
+\subsection*{Recomendaciones}
+
+\begin{itemize}
+    \item Capacitar a la propietaria y al personal de ventas antes de dejar de
+    usar el cuaderno, y mantener ambos sistemas en paralelo durante las primeras
+    semanas para detectar diferencias.
+    \item Hacer copias de respaldo de la base de datos todos los días y guardarlas
+    fuera del equipo del negocio.
+    \item Cargar con cuidado el inventario inicial (stock, unidad y tipo de
+    almacén de cada artículo) y revisarlo con un conteo físico, porque de eso
+    depende que los reportes sean confiables.
+    \item Registrar todos los términos y sinónimos que usa el personal, para que
+    la búsqueda funcione como en el trato diario.
+    \item Medir después de unos meses el tiempo de cierre de caja, las diferencias
+    de efectivo y los faltantes de stock, y compararlos con la situación anterior
+    para comprobar la hipótesis.
+    \item Como mejoras futuras, evaluar gráficos en los reportes y alertas
+    automáticas de stock mínimo; la emisión de comprobantes electrónicos solo
+    sería necesaria si el negocio decide formalizar esa parte.
+\end{itemize}
+
+\clearpage
+
+% ============================================================
+%  REFERENCIAS
+% ============================================================
+\phantomsection
+\section*{Referencias}
+\addcontentsline{toc}{section}{Referencias}
+
+\begin{hangparas}{1.27cm}{1}
+
+Beck, K., Beedle, M., van Bennekum, A., Cockburn, A., Cunningham, W., Fowler, M., Grenning, J., Highsmith, J., Hunt, A., Jeffries, R., Kern, J., Marick, B., Martin, R. C., Mellor, S., Schwaber, K., Sutherland, J., \& Thomas, D. (2001). \textit{Manifiesto por el desarrollo ágil de software}. \url{https://agilemanifesto.org/iso/es/manifesto.html}
+
+\medskip
+Booch, G., Rumbaugh, J., \& Jacobson, I. (2006). \textit{El lenguaje unificado de modelado} (2.ª ed.). Pearson Educación.
+
+\medskip
+Chen, P. P.-S. (1976). The entity-relationship model: Toward a unified view of data. \textit{ACM Transactions on Database Systems}, \textit{1}(1), 9--36. \url{https://doi.org/10.1145/320434.320440}
+
+\medskip
+Chiavenato, I. (2019). \textit{Introducción a la teoría general de la administración} (9.ª ed.). McGraw-Hill.
+
+\medskip
+Elmasri, R., \& Navathe, S. B. (2016). \textit{Fundamentals of database systems} (7.ª ed.). Pearson.
+
+\medskip
+Galaviz Magallanes, L. E., Rodríguez Morachis, M. A., \& Gutiérrez-Hernández, M. G. (2024). Implementación de un método para el control de inventario en una microempresa familiar. \textit{CULCYT. Cultura Científica y Tecnológica}, \textit{21}(3), 80--89. \url{https://doi.org/10.20983/culcyt.2024.3.2.8}
+
+\medskip
+García-Vidal, G., Pérez-Campdesuñer, R., Martínez-Vivar, R., \& Guzmán-Vilar, L. (2023). Aproximación a la estructuración de pequeñas y medianas empresas: Un recorrido teórico. \textit{Economía y Negocios}, \textit{14}(2), 114--131. \url{https://doi.org/10.29019/eyn.v14i2.1147}
+
+\medskip
+Kotler, P., \& Armstrong, G. (2017). \textit{Fundamentos de marketing} (13.ª ed.). Pearson Educación.
+
+\medskip
+Lazo Madge, D. N., \& Juli Maron, Z. M. (2025). \textit{Diseño de un sistema web para el control de la gestión administrativa del minimarket tienda El Ayacuchano ubicado en el distrito de Ilave durante el periodo 2023} [Tesis de pregrado, Universidad Autónoma de Ica]. Repositorio Institucional de la Universidad Autónoma de Ica. \url{https://repositorio.autonomadeica.edu.pe/bitstream/20.500.14441/3915/1/14.-%20Lazo%20Madge%2c%20Daryl%20Nestor%20%20y%20Juli%20Maron%2c%20Zein%20Maryory.pdf}
+
+\medskip
+Lima, E., Filion, L. J., Dalfovo, O., \& Urbanavicius, V. (2013). Gestão estratégica e compartilhamento da visão em micro e pequenas empresas. \textit{Revista Ibero-Americana de Estratégia}, \textit{12}(2), 12--41. \url{https://doi.org/10.5585/ijsm.v12i2.1972}
+
+\medskip
+Pazos Barzola, J. L., \& Zamora Ronquillo, A. B. (2014). \textit{Propuesta de creación de un sistema de control de inventario en la microempresa eléctrica--automotriz "Tomy Pazos", de la ciudad de Milagro} [Trabajo de titulación, Universidad Estatal de Milagro]. Repositorio Institucional de la Universidad Estatal de Milagro. \url{https://repositorio.unemi.edu.ec/xmlui/handle/123456789/2724}
+
+\medskip
+Ponce Talancón, H. (2006). La matriz FODA: Una alternativa para realizar diagnósticos y determinar estrategias de intervención en las organizaciones productivas y sociales. \textit{Contribuciones a la Economía}. \url{https://eco.mdp.edu.ar/cendocu/repositorio/00290.pdf}
+
+\medskip
+Rodríguez Quispe, L. O. (2018). \textit{Implementación de un sistema informático web para el control de ventas e inventario en la empresa Calzados Winner E.I.R.L.-Trujillo; 2017} [Tesis de pregrado, Universidad Católica Los Ángeles de Chimbote]. Repositorio Institucional ULADECH Católica. \url{https://repositorio.uladech.edu.pe/handle/20.500.13032/2421}
+
+\medskip
+Schwaber, K., \& Sutherland, J. (2020). \textit{La guía de Scrum}. \url{https://scrumguides.org/scrum-guide.html}
+
+\medskip
+Tanenbaum, A. S., \& Wetherall, D. J. (2012). \textit{Redes de computadoras} (5.ª ed.). Pearson Educación.
+
+\end{hangparas}
+
+\clearpage
+
+% ============================================================
+%  ANEXOS
+% ============================================================
+\phantomsection
+\section*{Anexos}
+\addcontentsline{toc}{section}{Anexos}
+
+\subsection*{Anexo A. Requerimientos y módulos que los atienden}
+
+\begin{table}[H]
+\caption{Trazabilidad de requerimientos}\label{tab:trazabilidad}
+\centering
+\begin{tabular}{@{}p{7.6cm}p{6.9cm}@{}}
+\toprule
+\textbf{Requerimiento} & \textbf{Módulo / tablas principales} \\
+\midrule
+Calculadora sin boleta, IGV ni DNI, con pago Yape o efectivo y vuelto &
+Caja y Venta (CAJA, VENTA, DETALLE\_VENTA) \\[3pt]
+Cotización que se borra a las 24 horas y puede volverse venta &
+Venta (DETALLE\_VENTA con estado y vencimiento) \\[3pt]
+Solo el administrador modifica el total & Roles (USUARIO) \\[3pt]
+Búsqueda con interpretación y términos nuevos & Términos (TERMINOS, DETALLE\_TERMINO) \\[3pt]
+Control de almacén por unidad, paquete, costal, rollo, plancha & Inventario
+(INVENTARIO, PRODUCTO, MATERIAL, ARREGLO) \\[3pt]
+Tipo de artículo editable después de registrado & Inventario \\[3pt]
+Precio sugerido = costo $\times$ 1.50, editable solo por el administrador &
+Inventario y roles \\[3pt]
+Proveedor con nombre y celular, visible solo al administrador & Ingresos (PROVEEDOR,
+INGRESO) \\[3pt]
+Reportes diarios y mensuales solo para el administrador & Reportes \\[3pt]
+Crear usuarios con rol & Usuarios (USUARIO) \\[3pt]
+Pedidos reservados con adelanto mínimo de 50 \%, saldo, edición y cancelación &
+Pedidos (CLIENTE, PEDIDOS, DETALLE\_PEDIDO, CREDITO\_CLIENTE) \\[3pt]
+Rápido, bonito, intuitivo para una persona de 70 años y seguro & Interfaz (Sprint
+7) y permisos por rol \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\noindent \textit{Nota.} Elaboración propia, a partir de los requerimientos
+actualizados de 2026.
+
+\clearpage
+\subsection*{Anexo B. Planificación ágil del proyecto}
+
+Para organizar el desarrollo se repartieron los roles de Scrum, se definieron
+los eventos aplicados y se priorizó el Product Backlog con las historias de
+usuario de la propietaria.
+
+\begin{table}[H]
+\caption{Roles de Scrum aplicados al proyecto}\label{tab:roles}
+\centering
+\begin{tabular}{@{}p{3.6cm}p{3.2cm}p{7.7cm}@{}}
+\toprule
+\textbf{Rol} & \textbf{Quién} & \textbf{Responsabilidad} \\
+\midrule
+Product Owner & Propietaria del negocio & Dice qué necesita el negocio, prioriza
+lo más importante y acepta o rechaza lo entregado en cada sprint. \\[4pt]
+Scrum Master & Un integrante del equipo & Cuida que se cumpla el método, organiza
+las reuniones y quita los obstáculos del equipo. \\[4pt]
+Equipo de desarrollo & Cuatro integrantes & Diseñan la base de datos, programan
+las pantallas, prueban y documentan. \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\noindent \textit{Nota.} Elaboración propia, a partir de Schwaber y Sutherland
+(2020).
+
+\begin{table}[H]
+\caption{Eventos y artefactos de Scrum aplicados}\label{tab:eventos}
+\centering
+\begin{tabular}{@{}p{4.2cm}p{10.3cm}@{}}
+\toprule
+\textbf{Elemento} & \textbf{Cómo se aplicó} \\
+\midrule
+Product Backlog & Lista priorizada de lo que debe hacer el sistema, armada con
+los requerimientos funcionales y no funcionales de la propietaria
+(Tabla~\ref{tab:backlog}). \\[4pt]
+Planificación del sprint & Al inicio de cada ciclo el equipo elige qué partes
+del backlog construirá y las convierte en el Sprint Backlog. \\[4pt]
+Coordinación breve & Mensajes y conversaciones cortas para contar qué se hizo,
+qué falta y qué está trabando. \\[4pt]
+Revisión del sprint & Se muestra a la propietaria el módulo terminado
+funcionando; sus comentarios entran al backlog. \\[4pt]
+Retrospectiva & El equipo conversa qué salió bien, qué mejorar y qué cambiar en
+el siguiente sprint. \\[4pt]
+Incremento & El sistema funcionando con los módulos acumulados hasta ese sprint. \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\noindent \textit{Nota.} Elaboración propia.
+
+\begin{table}[H]
+\caption{Product Backlog priorizado}\label{tab:backlog}
+\centering
+\begin{tabular}{@{}p{1.3cm}p{9.2cm}p{1.8cm}p{2.2cm}@{}}
+\toprule
+\textbf{ID} & \textbf{Historia de usuario} & \textbf{Prioridad} & \textbf{Sprint} \\
+\midrule
+HU-01 & Como usuario, quiero ingresar con mi cuenta y ver solo lo que mi rol
+permite. & Alta & 0 y 7 \\[4pt]
+HU-02 & Como usuario, quiero registrar productos, materiales y arreglos con su
+unidad, tipo de almacén y stock. & Alta & 1 \\[4pt]
+HU-03 & Como empleado, quiero abrir mi caja, armar el carrito, cobrar con Yape o
+efectivo y ver el vuelto. & Alta & 2 \\[4pt]
+HU-04 & Como empleado, quiero guardar una cotización por 24 horas y
+convertirla en venta si el cliente vuelve. & Media & 3 \\[4pt]
+HU-05 & Como usuario, quiero buscar un artículo por nombres equivalentes
+(sinónimos). & Media & 3 \\[4pt]
+HU-06 & Como administradora, quiero registrar ingresos de mercadería,
+proveedores y ajustes de stock. & Alta & 4 \\[4pt]
+HU-07 & Como empleado, quiero registrar pedidos reservados con adelanto y ver
+cuánto falta pagar. & Alta & 5 \\[4pt]
+HU-08 & Como administradora, quiero ver reportes diarios y mensuales y crear
+usuarios. & Media & 6 \\[4pt]
+HU-09 & Como persona mayor, quiero un diseño claro y fácil de usar, también desde
+el celular. & Alta & 7 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\noindent \textit{Nota.} Elaboración propia, a partir de los requerimientos
+dados por la propietaria.
+
+\end{document}
