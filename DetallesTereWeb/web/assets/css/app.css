@@ -291,14 +291,19 @@ body.menu-abierto .app-sidebar { transform: translateX(0); }
 }
 
 /* ---------- Botones grandes ---------- */
+/* Bootstrap pinta el texto de .btn con --bs-btn-color (casi negro),
+   ilegible sobre fondos oscuros. Se fuerza color blanco aquí. */
 .btn-app {
   font-size: 1.1rem;
   font-weight: 700;
   padding: .8rem 1.4rem;
   border-radius: var(--radio);
+  color: #fff;
 }
-.btn-app-primary { background: var(--c-primario); border-color: var(--c-primario); }
-.btn-app-primary:hover { background: var(--c-primario-h); border-color: var(--c-primario-h); }
+.btn-app-primary { background: var(--c-primario); border-color: var(--c-primario); color: #fff; }
+.btn-app-primary:hover,
+.btn-app-primary:focus,
+.btn-app-primary:active { background: var(--c-primario-h); border-color: var(--c-primario-h); color: #fff; }
 
 /* ---------- Formularios grandes ---------- */
 .form-label { font-weight: 600; font-size: 1rem; color: var(--c-tinta); }
