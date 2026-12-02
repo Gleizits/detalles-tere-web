@@ -1,0 +1,116 @@
+<mxfile host="app.diagrams.net" modified="2026-11-23T08:45:00.000Z" agent="DeepSeek Harness" version="24.4.0" etag="detalles-tere-secuencia-pedidos" type="device">
+  <diagram name="Secuencia - Pedidos" id="secuencia-pedidos">
+    <mxGraphModel dx="1640" dy="805" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1640" pageHeight="805" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+
+        <!-- Participantes -->
+        <mxCell id="cliente" parent="1" value="Cliente" vertex="1" style="shape=actor;html=1;whiteSpace=wrap;fillColor=#ffffff;strokeColor=#000000;strokeWidth=2;aspect=fixed;" x="80" y="120" width="100" height="120">
+          <mxGeometry x="80" y="120" width="100" height="120" as="geometry" />
+        </mxCell>
+        <mxCell id="sistema" parent="1" value="Sistema DetallesTereWeb" vertex="1" style="rounded=1;html=1;whiteSpace=wrap;fillColor=#e8f5e9;strokeColor=#1b5e20;strokeWidth=2;fontSize=13;" x="400" y="100" width="260" height="50">
+          <mxGeometry x="400" y="100" width="260" height="50" as="geometry" />
+        </mxCell>
+        <mxCell id="bd" parent="1" value="Base de datos" vertex="1" style="cylinder;html=1;whiteSpace=wrap;fillColor=#fff3e0;strokeColor=#e65100;strokeWidth=2;fontSize=13;" x="760" y="100" width="180" height="50">
+          <mxGeometry x="760" y="100" width="180" height="50" as="geometry" />
+        </mxCell>
+        <mxCell id="servicio" parent="1" value="Servicio externo (Pago)" vertex="1" style="cloud;html=1;whiteSpace=wrap;fillColor=#e3f2fd;strokeColor=#1565c0;strokeWidth=2;fontSize=13;" x="1120" y="100" width="220" height="50">
+          <mxGeometry x="1120" y="100" width="220" height="50" as="geometry" />
+        </mxCell>
+
+        <!-- Líneas de vida -->
+        <mxCell id="life-cliente" parent="1" edge="1" style="dashed=1;endArrow=none;html=1;strokeColor=#666666;" source="cliente" target="cliente">
+          <mxGeometry x="130" y="240" width="0" height="560" relative="1" as="geometry">
+            <Array y="560" as="points">
+              <mxPoint x="130" y="800" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="life-sistema" parent="1" edge="1" style="dashed=1;endArrow=none;html=1;strokeColor=#666666;" source="sistema" target="sistema">
+          <mxGeometry x="530" y="150" width="0" height="560" relative="1" as="geometry">
+            <Array y="560" as="points">
+              <mxPoint x="530" y="710" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="life-bd" parent="1" edge="1" style="dashed=1;endArrow=none;html=1;strokeColor=#666666;" source="bd" target="bd">
+          <mxGeometry x="850" y="150" width="0" height="560" relative="1" as="geometry">
+            <Array y="560" as="points">
+              <mxPoint x="850" y="710" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="life-servicio" parent="1" edge="1" style="dashed=1;endArrow=none;html=1;strokeColor=#666666;" source="servicio" target="servicio">
+          <mxGeometry x="1230" y="150" width="0" height="560" relative="1" as="geometry">
+            <Array y="560" as="points">
+              <mxPoint x="1230" y="710" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+
+        <!-- Mensajes -->
+        <mxCell id="m1" parent="1" value="1. Solicitar pedido" edge="1" style="endArrow=classic;html=1;fontSize=11;exitX=0.5;exitY=1;entryX=0.5;entryY=0;" source="cliente" target="sistema">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="130" y="240" as="sourcePoint" />
+            <mxPoint x="530" y="260" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="m2" parent="1" value="2. Validar información" edge="1" style="endArrow=classic;html=1;fontSize=11;exitX=0.5;exitY=1;entryX=0.5;entryY=0;" source="sistema" target="bd">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="530" y="260" as="sourcePoint" />
+            <mxPoint x="850" y="280" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="m2r" parent="1" value="3. Datos encontrados" edge="1" style="endArrow=classic;html=1;dashed=1;fontSize=11;exitX=0.5;exitY=0;entryX=0.5;entryY=1;" source="bd" target="sistema">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="850" y="320" as="sourcePoint" />
+            <mxPoint x="530" y="340" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="m3" parent="1" value="4. Mostrar cotización (vence en 24h)" edge="1" style="endArrow=classic;html=1;dashed=1;fontSize=11;exitX=0.5;exitY=0;entryX=0.5;entryY=1;" source="sistema" target="cliente">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="530" y="340" as="sourcePoint" />
+            <mxPoint x="130" y="360" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="m4" parent="1" value="5. Confirmar pedido en 24h" edge="1" style="endArrow=classic;html=1;fontSize=11;exitX=0.5;exitY=1;entryX=0.5;entryY=0;" source="cliente" target="sistema">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="130" y="400" as="sourcePoint" />
+            <mxPoint x="530" y="420" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="m5" parent="1" value="6. Elegir pago: Yape, Efectivo o Crédito" edge="1" style="endArrow=classic;html=1;fontSize=11;exitX=0.5;exitY=1;entryX=0.5;entryY=0;" source="cliente" target="sistema">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="130" y="460" as="sourcePoint" />
+            <mxPoint x="530" y="480" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="m6" parent="1" value="7. Procesar pago externo" edge="1" style="endArrow=classic;html=1;fontSize=11;exitX=0.5;exitY=1;entryX=0.5;entryY=0;" source="sistema" target="servicio">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="530" y="480" as="sourcePoint" />
+            <mxPoint x="1230" y="500" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="m6r" parent="1" value="8. Confirmación de pago" edge="1" style="endArrow=classic;html=1;dashed=1;fontSize=11;exitX=0.5;exitY=0;entryX=0.5;entryY=1;" source="servicio" target="sistema">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="1230" y="540" as="sourcePoint" />
+            <mxPoint x="530" y="560" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="m7" parent="1" value="9. Registrar pedido y descontar stock" edge="1" style="endArrow=classic;html=1;fontSize=11;exitX=0.5;exitY=1;entryX=0.5;entryY=0;" source="sistema" target="bd">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="530" y="560" as="sourcePoint" />
+            <mxPoint x="850" y="580" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="m8" parent="1" value="10. Mostrar confirmación de pedido" edge="1" style="endArrow=classic;html=1;dashed=1;fontSize=11;exitX=0.5;exitY=0;entryX=0.5;entryY=1;" source="sistema" target="cliente">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="530" y="580" as="sourcePoint" />
+            <mxPoint x="130" y="600" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>
