@@ -270,6 +270,7 @@ img { max-width: 100%; }
 .lp-sello dl > div:last-child { border-bottom: 0; }
 .lp-sello dt { color: var(--lp-suave); font-size: .82rem; }
 .lp-sello dd { margin: 0; font-weight: 600; font-size: .92rem; }
+.lp-sello .lp-sello-equipo { font-size: .82rem; line-height: 1.4; }
 
 .lp-cinta {
   overflow: hidden;
