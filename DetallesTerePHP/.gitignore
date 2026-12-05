@@ -8,6 +8,10 @@
 # Logs de la aplicación
 var/log/*.log
 
+# Estado en runtime: contadores de intentos, pruebas sueltas, etc.
+# La aplicación los crea bajo var/ y nunca deben entrar al repositorio.
+var/
+
 # Sistema
 Thumbs.db
 .DS_Store
