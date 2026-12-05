@@ -1,66 +1,59 @@
-# DetallesTere — versión PHP (rama `tpw`)
+# DetallesTere — PHP
 
-> Esta carpeta se conserva como referencia de la versión local con SQL Server. La versión desplegable de la rama `DB` es `DetallesTereTS` (TypeScript + Vercel + Neon); consulta `../HOSTING.md`.
-
-Migración del sistema Java Servlet/JSP a **PHP puro MVC sin frameworks**.
-Misma base de datos: **SQL Server 2019 Developer Edition · `DetallesTereDB`**.
+Aplicación PHP 8.2+ con patrón MVC y PDO/MySQL. La rama `php` es la
+versión preparada para hosting compartido; las instrucciones de producción
+para InfinityFree están en [`../DESPLIEGUE.md`](../DESPLIEGUE.md).
 
 ## Estructura
 
-```
-DetallesTerePHP/
-├── app/
-│   ├── bootstrap.php      # autoload, .env, sesión, errores
-│   ├── config.php         # configuración (lee .env)
-│   ├── rutas.php          # mapa de rutas
-│   ├── controlador/       # ControladorBase + 11 controladores
-│   ├── dao/               # acceso a datos (PDO + pdo_sqlsrv)
-│   ├── modelo/            # entidades
-│   ├── vista/             # vistas PHP (comunes/cabecera.php y pie.php)
-│   └── lib/               # Enrutador, Seguridad, Vista, ConexionDB, helpers
-├── db/                    # esquema y seed (sin cambios)
-├── public/                # DocumentRoot: index.php (front controller), assets
-├── Dockerfile             # PHP 8.2 + Apache + ODBC 18 + pdo_sqlsrv
-├── docker-compose.yml     # desarrollo local opcional
-└── .env.example           # copiar a .env
+```text
+app/
+  controlador/   Controladores HTTP y validación de entrada
+  dao/           Consultas preparadas y transacciones
+  modelo/        Entidades y resultados paginados
+  vista/         Vistas PHP fuera del document root
+  lib/           Seguridad, conexión, enrutador y utilerías
+db/mysql/        Esquema, seeds y vistas para MySQL/MariaDB
+public/          Único directorio expuesto al navegador
 ```
 
-## Puesta en marcha local (XAMPP)
+Los scripts `db/` y `db/pg/` son variantes históricas de SQL Server y
+PostgreSQL. Para esta aplicación usa únicamente `db/mysql/`.
 
-1. Copia `.env.example` a `.env` y ajusta `DB_PASSWORD` (y `DB_SERVER`).
-2. **Instala `pdo_sqlsrv` en tu PHP de XAMPP**. No viene incluido:
-   - Descarga la extensión `pdo_sqlsrv` para PHP 8.2 (TS/NTS según tu XAMPP)
-     desde `microsoft/msphpsql` y el **Microsoft ODBC Driver 17/18**.
-   - Añade `extension=pdo_sqlsrv` a `php.ini` y reinicia Apache.
-3. Apunta el DocumentRoot de Apache a `DetallesTerePHP/public`.
-4. Abre `http://localhost/` y entra con `admin` / `Admin123!` (usuario del seed).
+## Desarrollo local con XAMPP
 
-Si no quieres tocar el PHP de XAMPP, usa `docker compose up --build`
-(el contenedor ya trae el driver ODBC y `pdo_sqlsrv`).
+1. Inicia Apache y MySQL; crea `.env` copiando `.env.example` y define
+   `COOKIE_SECURE=false` y `APP_PRODUCTION=false` para desarrollo local por
+   HTTP.
+2. Importa `db/mysql/00_create_database.sql`, `01_schema_DetallesTereDB.sql`
+   y `02_seed_DetallesTereDB.sql` en ese orden. El seed crea `admin` /
+   `Admin123!`; cambia esa contraseña inmediatamente.
+3. Configura `DB_HOST`, `DB_NAME`, `DB_USER` y `DB_PASSWORD` en `.env`.
+   En producción nunca uses la cuenta `root`.
+4. Configura Apache con `DetallesTerePHP/public/` como `DocumentRoot` y
+   abre el sitio por `http://localhost/`.
 
-## Despliegue en Render
+## Desarrollo local con Docker
 
-Render **no tiene runtime PHP nativo**, por eso se usa Docker.
-El blueprint `render.yaml` está en la **raíz del repositorio**.
+1. Copia `.env.example` a `.env` y define `DB_PASSWORD` para el usuario
+   local de la aplicación.
+2. Ejecuta `docker compose up --build` desde esta carpeta.
+3. Abre `http://localhost:8080/`. MariaDB importa automáticamente el
+   esquema y el seed al inicializar el volumen por primera vez.
 
-1. Sube la rama `tpw` a GitHub.
-2. En Render → *New* → *Blueprint* → selecciona el repo
-   `Gleizits/detalles-tere-web` y la rama `tpw`.
-3. Rellena `DB_SERVER` y `DB_PASSWORD` (campos `sync: false`).
-   La base de datos **no** se aprovisiona en Render: debe ser tu
-   SQL Server 2019 accesible desde Internet (o el mismo servidor actual
-   con reglas de firewall que permitan al contenedor conectarse).
-4. Render construirá la imagen con `DetallesTerePHP/Dockerfile`,
-   contexto `DetallesTerePHP/`, y servirá `public/` por el puerto 80.
-
-> Las credenciales nunca se versionan: `.env` está en `.gitignore` y en
-> `.dockerignore`. En Render se inyectan como variables de entorno.
+Para reiniciar la base local, detén Compose y elimina solo el volumen
+`datos_mysql` con `docker compose down --volumes`; esto borra los datos
+locales de Docker.
 
 ## Seguridad
 
-- Cabeceras CSP, `X-Frame-Options`, `X-Content-Type-Options`, etc.
-- Token CSRF en **todos** los formularios POST (comparación `hash_equals`).
-- Sesión con `HttpOnly`, `SameSite=Lax`, regeneración del ID tras login.
-- Límite de intentos de login por usuario+IP y backoff exponencial.
-- Rutas `/ingresos`, `/terminos`, `/reportes`, `/usuarios` solo administrador.
-- Consultas siempre preparadas; sin SQL dinámico con datos del usuario.
+- Los formularios POST requieren CSRF; la salida HTML se escapa con `e()`.
+- La autenticación rota el identificador de sesión y limita intentos en
+  `INTENTO_LOGIN`; si esa tabla falta o la BD no responde, el login falla
+  de forma cerrada.
+- PDO usa consultas preparadas nativas; las contraseñas se guardan con
+  BCrypt.
+- `.env` no se versiona. En producción, mantenlo fuera de `public/`,
+  activa HTTPS y configura `COOKIE_SECURE=true` y `APP_PRODUCTION=true`.
+- Crea en el hosting el esquema MySQL con privilegios mínimos y cambia la
+  contraseña inicial del usuario `admin`.
