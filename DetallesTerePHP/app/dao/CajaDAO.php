@@ -15,39 +15,39 @@ class CajaDAO
     private const SQL_ABIERTA =
         "SELECT ID_CAJA, ID_USUARIO, MONTO_INICIAL, MONTO_FINAL, MONTO_REAL, "
         . "DIFERENCIA, FECHA_APERTURA, FECHA_CIERRE "
-        . "FROM dbo.CAJA WHERE ID_USUARIO = ? AND FECHA_CIERRE IS NULL";
+        . "FROM CAJA WHERE ID_USUARIO = ? AND FECHA_CIERRE IS NULL";
 
     private const SQL_ABRIR =
-        "INSERT INTO dbo.CAJA (ID_USUARIO, MONTO_INICIAL, FECHA_APERTURA) "
-        . "VALUES (?, ?, SYSUTCDATETIME())";
+        "INSERT INTO CAJA (ID_USUARIO, MONTO_INICIAL, FECHA_APERTURA) "
+        . "VALUES (?, ?, NOW(3))";
 
     private const SQL_VENTAS_EFECTIVO =
-        "SELECT ISNULL(SUM(TOTAL), 0) FROM dbo.VENTA "
+        "SELECT IFNULL(SUM(TOTAL), 0) FROM VENTA "
         . "WHERE ID_CAJA = ? AND TIPO_PAGO = 'EFECTIVO' AND ESTADO = 'VENDIDO'";
 
     // Ventas de productos (sin pagos de reserva): ID_PEDIDO IS NULL
     private const SQL_VENTAS_PROD_EFECTIVO =
-        "SELECT ISNULL(SUM(TOTAL), 0) FROM dbo.VENTA "
+        "SELECT IFNULL(SUM(TOTAL), 0) FROM VENTA "
         . "WHERE ID_CAJA = ? AND TIPO_PAGO = 'EFECTIVO' AND ESTADO = 'VENDIDO' "
         . "AND ID_PEDIDO IS NULL";
 
     // Pagos de reservas (adelantos/abonos) en efectivo: ID_PEDIDO IS NOT NULL
     private const SQL_PAGOS_RESERVA_EFECTIVO =
-        "SELECT ISNULL(SUM(TOTAL), 0) FROM dbo.VENTA "
+        "SELECT IFNULL(SUM(TOTAL), 0) FROM VENTA "
         . "WHERE ID_CAJA = ? AND TIPO_PAGO = 'EFECTIVO' AND ESTADO = 'VENDIDO' "
         . "AND ID_PEDIDO IS NOT NULL";
 
     private const SQL_CERRAR =
-        "UPDATE dbo.CAJA SET MONTO_FINAL = ?, MONTO_REAL = ?, DIFERENCIA = ?, "
-        . "FECHA_CIERRE = SYSUTCDATETIME() WHERE ID_CAJA = ?";
+        "UPDATE CAJA SET MONTO_FINAL = ?, MONTO_REAL = ?, DIFERENCIA = ?, "
+        . "FECHA_CIERRE = NOW(3) WHERE ID_CAJA = ?";
 
-    // TOP con parámetro no se puede preparar en SQL Server: el límite
-    // se inyecta como entero validado en historial().
+    // El límite no admite parámetro en MySQL: se inyecta como entero ya
+    // validado en historial() y se aplica con LIMIT al final de la consulta.
     private const SQL_HISTORIAL =
-        "SELECT c.ID_CAJA, c.ID_USUARIO, u.NOMBRE + ' ' + u.APELLIDO AS NOMBRE_USUARIO, "
+        "SELECT c.ID_CAJA, c.ID_USUARIO, CONCAT(u.NOMBRE, ' ', u.APELLIDO) AS NOMBRE_USUARIO, "
         . "c.MONTO_INICIAL, c.MONTO_FINAL, c.MONTO_REAL, c.DIFERENCIA, "
         . "c.FECHA_APERTURA, c.FECHA_CIERRE "
-        . "FROM dbo.CAJA c JOIN dbo.USUARIO u ON c.ID_USUARIO = u.ID_USUARIO "
+        . "FROM CAJA c JOIN USUARIO u ON c.ID_USUARIO = u.ID_USUARIO "
         . "WHERE c.ID_USUARIO = ? "
         . "ORDER BY c.FECHA_APERTURA DESC";
 
@@ -118,8 +118,8 @@ class CajaDAO
     /** Historial reciente de cajas del usuario. @return Caja[] */
     public function historial(int $idUsuario, int $limite): array
     {
-        $limite = max(1, min(100, $limite));   // entero validado para TOP
-        $sql = str_replace('SELECT c.ID_CAJA', "SELECT TOP {$limite} c.ID_CAJA", self::SQL_HISTORIAL);
+        $limite = max(1, min(100, $limite));   // entero validado para LIMIT
+        $sql = self::SQL_HISTORIAL . " LIMIT {$limite}";
 
         $cn = ConexionDB::obtener();
         $ps = $cn->prepare($sql);
