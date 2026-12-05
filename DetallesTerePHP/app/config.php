@@ -5,27 +5,22 @@
  *
  * Los valores se leen del archivo .env de la raíz del proyecto (ver
  * app/lib/Entorno.php y .env.example). Así las credenciales NUNCA quedan
- * versionadas y cada entorno (XAMPP local, Render) usa las suyas.
+ * versionadas y cada entorno (XAMPP local, InfinityFree) usa las suyas.
  *
- * La base de datos sigue siendo la misma de siempre:
- * SQL Server 2019 Developer Edition, base DetallesTereDB.
+ * La base de datos es MySQL/MariaDB: es el único motor que ofrecen los
+ * hosting PHP compartidos (InfinityFree incluido). Los scripts equivalentes
+ * viven en db/mysql/.
  */
 
 return [
 
     'db' => [
-        'servidor' => Entorno::obtener('DB_SERVER', 'localhost'),
-        'puerto'   => Entorno::entero('DB_PORT', 1433),
+        'servidor' => Entorno::obtener('DB_HOST', '127.0.0.1'),
+        'puerto'   => Entorno::entero('DB_PORT', 3306),
         'base'     => Entorno::obtener('DB_NAME', 'DetallesTereDB'),
-        'usuario'  => Entorno::obtener('DB_USER', 'sa'),
+        'usuario'  => Entorno::obtener('DB_USER', 'root'),
         'clave'    => Entorno::obtener('DB_PASSWORD', ''),
-        // true => autenticación integrada de Windows (no se envían UID/PWD).
-        'autenticacion_windows' => Entorno::booleano('DB_WINDOWS_AUTH', false),
-        // true => TrustServerCertificate=yes (certificado autofirmado,
-        // el caso típico de SQL Server 2019 Developer en local).
-        'confianza' => Entorno::booleano('DB_TRUST_CERT', true),
-        // Segundos que espera antes de cortar una conexión colgada.
-        'timeout'   => Entorno::entero('DB_TIMEOUT', 10),
+        'charset'  => Entorno::obtener('DB_CHARSET', 'utf8mb4'),
     ],
 
     // Sesión: expira a los 30 minutos de inactividad (como en web.xml).
@@ -39,9 +34,9 @@ return [
     // Zona horaria para los saludos y "hoy" del panel/formularios.
     'zona_horaria' => Entorno::obtener('APP_TIMEZONE', 'America/Lima'),
 
-    // true en Render/producción (HTTPS): marca la cookie como Secure.
+    // true en producción con HTTPS (InfinityFree): marca la cookie como Secure.
     'cookie_segura' => Entorno::booleano('COOKIE_SECURE', false),
 
     // true en producción: no mostrar trazas en pantalla.
-    'produccion' => Entorno::booleano('APP_PRODUCTION', false),
+    'produccion' => Entorno::booleano('APP_PRODUCTION', true),
 ];
