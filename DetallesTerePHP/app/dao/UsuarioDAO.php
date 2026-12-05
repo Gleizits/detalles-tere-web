@@ -2,9 +2,11 @@
 
 namespace Dao;
 
+use Modelo\Pagina;
 use Modelo\Usuario;
 use PDO;
 use ConexionDB;
+use Paginacion;
 use RuntimeException;
 use InvalidArgumentException;
 
@@ -16,7 +18,7 @@ class UsuarioDAO
 {
     private const SQL_LOGIN =
         "SELECT ID_USUARIO, USERNAME, NOMBRE, APELLIDO, ROL, CONTRASENA "
-        . "FROM dbo.USUARIO WHERE USERNAME = ? AND ESTADO = 1";
+        . "FROM USUARIO WHERE USERNAME = ? AND ESTADO = 1";
 
     private static ?string $hashDummy = null;
 
@@ -65,7 +67,7 @@ class UsuarioDAO
         $cn = ConexionDB::obtener();
         $ps = $cn->prepare(
             "SELECT ID_USUARIO, USERNAME, NOMBRE, APELLIDO, CORREO, ROL, ESTADO "
-            . "FROM dbo.USUARIO ORDER BY APELLIDO, NOMBRE"
+            . "FROM USUARIO ORDER BY APELLIDO, NOMBRE"
         );
         $ps->execute();
 
@@ -76,11 +78,46 @@ class UsuarioDAO
         return $usuarios;
     }
 
+    /** Total de usuarios registrados. */
+    public function contar(): int
+    {
+        $cn = ConexionDB::obtener();
+        $ps = $cn->prepare("SELECT COUNT(*) FROM USUARIO");
+        $ps->execute();
+        return (int) $ps->fetchColumn();
+    }
+
+    /**
+     * Una página de usuarios (LIMIT/OFFSET) con el total sin paginar.
+     * La página se acota al rango válido: fuera de rango se muestra la última.
+     */
+    public function listarPaginado(int $pagina, int $tamano): Pagina
+    {
+        $total = $this->contar();
+        $tamano = max(1, $tamano);
+        $pagActual = min(max(1, $pagina), max(1, (int) ceil($total / $tamano)));
+        // $tamano y $offset son enteros calculados aquí: seguros para LIMIT.
+        $offset = Paginacion::offset($pagActual, $tamano);
+
+        $cn = ConexionDB::obtener();
+        $ps = $cn->prepare(
+            "SELECT ID_USUARIO, USERNAME, NOMBRE, APELLIDO, CORREO, ROL, ESTADO "
+            . "FROM USUARIO ORDER BY APELLIDO, NOMBRE LIMIT {$tamano} OFFSET {$offset}"
+        );
+        $ps->execute();
+
+        $usuarios = [];
+        while ($fila = $ps->fetch()) {
+            $usuarios[] = $this->mapear($fila);
+        }
+        return new Pagina($usuarios, $pagActual, $tamano, $total);
+    }
+
     public function crear(Usuario $usuario, string $password): void
     {
         $cn = ConexionDB::obtener();
         $ps = $cn->prepare(
-            "INSERT INTO dbo.USUARIO (USERNAME, NOMBRE, APELLIDO, CORREO, CONTRASENA, ROL, ESTADO) "
+            "INSERT INTO USUARIO (USERNAME, NOMBRE, APELLIDO, CORREO, CONTRASENA, ROL, ESTADO) "
             . "VALUES (?, ?, ?, ?, ?, ?, 1)"
         );
         try {
@@ -113,7 +150,7 @@ class UsuarioDAO
 
         $cn = ConexionDB::obtener();
         if ($password !== null && $password !== '') {
-            $sql = "UPDATE dbo.USUARIO SET USERNAME=?, NOMBRE=?, APELLIDO=?, CORREO=?, ROL=?, ESTADO=?, CONTRASENA=? WHERE ID_USUARIO=?";
+            $sql = "UPDATE USUARIO SET USERNAME=?, NOMBRE=?, APELLIDO=?, CORREO=?, ROL=?, ESTADO=?, CONTRASENA=? WHERE ID_USUARIO=?";
             $params = [
                 $usuario->username,
                 $usuario->nombre,
@@ -125,7 +162,7 @@ class UsuarioDAO
                 $usuario->id,
             ];
         } else {
-            $sql = "UPDATE dbo.USUARIO SET USERNAME=?, NOMBRE=?, APELLIDO=?, CORREO=?, ROL=?, ESTADO=? WHERE ID_USUARIO=?";
+            $sql = "UPDATE USUARIO SET USERNAME=?, NOMBRE=?, APELLIDO=?, CORREO=?, ROL=?, ESTADO=? WHERE ID_USUARIO=?";
             $params = [
                 $usuario->username,
                 $usuario->nombre,
@@ -152,7 +189,7 @@ class UsuarioDAO
     {
         $cn = ConexionDB::obtener();
         $ps = $cn->prepare(
-            "SELECT ID_USUARIO, USERNAME, NOMBRE, APELLIDO, CORREO, ROL, ESTADO FROM dbo.USUARIO WHERE ID_USUARIO = ?"
+            "SELECT ID_USUARIO, USERNAME, NOMBRE, APELLIDO, CORREO, ROL, ESTADO FROM USUARIO WHERE ID_USUARIO = ?"
         );
         $ps->execute([$id]);
         $fila = $ps->fetch();
@@ -162,7 +199,7 @@ class UsuarioDAO
     private function contarAdministradoresActivos(): int
     {
         $cn = ConexionDB::obtener();
-        $ps = $cn->prepare("SELECT COUNT(*) FROM dbo.USUARIO WHERE ROL = 'admin' AND ESTADO = 1");
+        $ps = $cn->prepare("SELECT COUNT(*) FROM USUARIO WHERE ROL = 'admin' AND ESTADO = 1");
         $ps->execute();
         return (int) $ps->fetchColumn();
     }
