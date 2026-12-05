@@ -88,6 +88,14 @@
                 </table>
             </div>
         <?php endif; ?>
+        <?php
+        $pagRuta = '/pedidos';
+        $pagParams = ['nuevo' => '1'];
+        if ($q !== '') {
+            $pagParams['q'] = $q;
+        }
+        require APP_RUTA . '/app/vista/comunes/paginacion.php';
+        ?>
     </div>
 
     <!-- ===================== CARRITO ===================== -->
