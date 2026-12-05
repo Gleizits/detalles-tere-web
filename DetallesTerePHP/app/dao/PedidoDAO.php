@@ -3,10 +3,13 @@
 namespace Dao;
 
 use Modelo\DetalleVenta;
+use Modelo\Pagina;
 use Modelo\Pedido;
 use PDO;
+use PDOStatement;
 use ConexionDB;
 use ExcepcionNegocio;
+use Paginacion;
 
 /**
  * Acceso a datos de PEDIDOS (reservados).
@@ -23,62 +26,67 @@ class PedidoDAO
         . "pd.FECHA_RECOJO, pd.HORA_RECOJO, pd.ADELANTO, pd.TOTAL, pd.ESTADO, pd.ESTADO_PRODUCCION, "
         . "pd.ID_USUARIO, pd.FECHA_CREACION, pd.FECHA_LIMITE_CANJE, pd.FECHA_LIMITE_RECOJO, "
         . "pd.FECHA_LIMITE_PAGO, pd.FECHA_PAGO_TOTAL, cl.NOMBRE AS NOMBRE_CLIENTE "
-        . "FROM dbo.PEDIDOS pd LEFT JOIN dbo.CLIENTE cl ON pd.ID_CLIENTE = cl.ID_CLIENTE "
+        . "FROM PEDIDOS pd LEFT JOIN CLIENTE cl ON pd.ID_CLIENTE = cl.ID_CLIENTE "
         . "WHERE (? IS NULL OR pd.NOMBRE_PAGA LIKE ? OR pd.CELULAR LIKE ? "
-        . "       OR ISNULL(pd.NOMBRE_RECOGE, '') LIKE ?) "
+        . "       OR IFNULL(pd.NOMBRE_RECOGE, '') LIKE ?) "
         . "AND (? IS NULL OR pd.ID_USUARIO = ?) "
         . "ORDER BY pd.FECHA_CREACION DESC";
+
+    private const SQL_CONTAR =
+        "SELECT COUNT(*) FROM PEDIDOS pd "
+        . "WHERE (? IS NULL OR pd.NOMBRE_PAGA LIKE ? OR pd.CELULAR LIKE ? "
+        . "       OR IFNULL(pd.NOMBRE_RECOGE, '') LIKE ?) "
+        . "AND (? IS NULL OR pd.ID_USUARIO = ?)";
 
     private const SQL_BUSCAR =
         "SELECT pd.ID_PEDIDO, pd.ID_CLIENTE, pd.NOMBRE_PAGA, pd.NOMBRE_RECOGE, pd.CELULAR, "
         . "pd.FECHA_RECOJO, pd.HORA_RECOJO, pd.ADELANTO, pd.TOTAL, pd.ESTADO, pd.ESTADO_PRODUCCION, "
         . "pd.ID_USUARIO, pd.FECHA_CREACION, pd.FECHA_LIMITE_CANJE, pd.FECHA_LIMITE_RECOJO, "
         . "pd.FECHA_LIMITE_PAGO, pd.FECHA_PAGO_TOTAL, cl.NOMBRE AS NOMBRE_CLIENTE "
-        . "FROM dbo.PEDIDOS pd LEFT JOIN dbo.CLIENTE cl ON pd.ID_CLIENTE = cl.ID_CLIENTE "
+        . "FROM PEDIDOS pd LEFT JOIN CLIENTE cl ON pd.ID_CLIENTE = cl.ID_CLIENTE "
         . "WHERE pd.ID_PEDIDO = ?";
 
     private const SQL_LINEAS =
         "SELECT dp.ID_INVENTARIO, COALESCE(p.NOMBRE, m.NOMBRE, a.NOMBRE) AS NOMBRE, "
         . "dp.CANTIDAD, dp.COSTO_UNITARIO, dp.SUBTOTAL "
-        . "FROM dbo.DETALLE_PEDIDO dp "
-        . "JOIN dbo.INVENTARIO i ON dp.ID_INVENTARIO = i.ID_INVENTARIO "
-        . "LEFT JOIN dbo.PRODUCTO p ON i.ID_PRODUCTO = p.ID_PRODUCTO "
-        . "LEFT JOIN dbo.MATERIAL m ON i.ID_MATERIAL = m.ID_MATERIAL "
-        . "LEFT JOIN dbo.ARREGLO a ON i.ID_DETALLE = a.ID_DETALLE "
+        . "FROM DETALLE_PEDIDO dp "
+        . "JOIN INVENTARIO i ON dp.ID_INVENTARIO = i.ID_INVENTARIO "
+        . "LEFT JOIN PRODUCTO p ON i.ID_PRODUCTO = p.ID_PRODUCTO "
+        . "LEFT JOIN MATERIAL m ON i.ID_MATERIAL = m.ID_MATERIAL "
+        . "LEFT JOIN ARREGLO a ON i.ID_DETALLE = a.ID_DETALLE "
         . "WHERE dp.ID_PEDIDO = ? ORDER BY NOMBRE";
 
     private const SQL_INSERTAR =
-        "INSERT INTO dbo.PEDIDOS (ID_CLIENTE, NOMBRE_PAGA, NOMBRE_RECOGE, CELULAR, "
+        "INSERT INTO PEDIDOS (ID_CLIENTE, NOMBRE_PAGA, NOMBRE_RECOGE, CELULAR, "
         . "FECHA_RECOJO, HORA_RECOJO, ADELANTO, TOTAL, ESTADO, ESTADO_PRODUCCION, ID_USUARIO, "
         . "FECHA_CREACION, FECHA_LIMITE_CANJE, FECHA_LIMITE_RECOJO, FECHA_LIMITE_PAGO, FECHA_PAGO_TOTAL) "
-        . "OUTPUT INSERTED.ID_PEDIDO "
         . "VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, "
-        . "SYSUTCDATETIME(), DATEADD(MONTH, 3, SYSUTCDATETIME()), DATEADD(MONTH, 2, ?), "
-        . "DATEADD(MONTH, 1, SYSUTCDATETIME()), "
-        . "CASE WHEN ? = 'COMPLETO' THEN SYSUTCDATETIME() ELSE NULL END)";
+        . "NOW(3), DATE_ADD(NOW(3), INTERVAL 3 MONTH), DATE_ADD(?, INTERVAL 2 MONTH), "
+        . "DATE_ADD(NOW(3), INTERVAL 1 MONTH), "
+        . "CASE WHEN ? = 'COMPLETO' THEN NOW(3) ELSE NULL END)";
 
     private const SQL_INSERTAR_DETALLE =
-        "INSERT INTO dbo.DETALLE_PEDIDO (ID_PEDIDO, ID_INVENTARIO, CANTIDAD, COSTO_UNITARIO, SUBTOTAL) "
+        "INSERT INTO DETALLE_PEDIDO (ID_PEDIDO, ID_INVENTARIO, CANTIDAD, COSTO_UNITARIO, SUBTOTAL) "
         . "VALUES (?, ?, ?, ?, ?)";
 
     private const SQL_DESCONTAR_STOCK =
-        "UPDATE dbo.INVENTARIO SET STOCK_ACT = STOCK_ACT - ? "
+        "UPDATE INVENTARIO SET STOCK_ACT = STOCK_ACT - ? "
         . "WHERE ID_INVENTARIO = ? AND STOCK_ACT >= ?";
 
     private const SQL_MOVIMIENTO =
-        "INSERT INTO dbo.MOVIMIENTO_INVENTARIO (ID_USUARIO, ID_INVENTARIO, TIPO_MOVIMIENTO, "
-        . "CANTIDAD, FECHA_MOVIMIENTO) VALUES (?, ?, ?, ?, SYSUTCDATETIME())";
+        "INSERT INTO MOVIMIENTO_INVENTARIO (ID_USUARIO, ID_INVENTARIO, TIPO_MOVIMIENTO, "
+        . "CANTIDAD, FECHA_MOVIMIENTO) VALUES (?, ?, ?, ?, NOW(3))";
 
     private const SQL_PAGO =
-        "INSERT INTO dbo.VENTA (ID_CAJA, ID_PEDIDO, TOTAL, TIPO_PAGO, ESTADO, FECHA_VENTA) "
-        . "VALUES (?, ?, ?, ?, 'VENDIDO', SYSUTCDATETIME())";
+        "INSERT INTO VENTA (ID_CAJA, ID_PEDIDO, TOTAL, TIPO_PAGO, ESTADO, FECHA_VENTA) "
+        . "VALUES (?, ?, ?, ?, 'VENDIDO', NOW(3))";
 
     private const SQL_LEER_CANCELAR =
         "SELECT ID_PEDIDO, ID_CLIENTE, ADELANTO, ESTADO, ESTADO_PRODUCCION "
-        . "FROM dbo.PEDIDOS WITH (UPDLOCK, ROWLOCK) WHERE ID_PEDIDO = ?";
+        . "FROM PEDIDOS WHERE ID_PEDIDO = ? FOR UPDATE";
 
     private const SQL_DEVOLVER_STOCK =
-        "UPDATE dbo.INVENTARIO SET STOCK_ACT = STOCK_ACT + ? WHERE ID_INVENTARIO = ?";
+        "UPDATE INVENTARIO SET STOCK_ACT = STOCK_ACT + ? WHERE ID_INVENTARIO = ?";
 
     private ClienteDAO $clienteDAO;
     private CreditoClienteDAO $creditoDAO;
@@ -129,7 +137,7 @@ class PedidoDAO
         $cn = ConexionDB::obtener();
         $cn->beginTransaction();
         try {
-            $ps = $cn->prepare("SELECT TOTAL, ADELANTO FROM dbo.PEDIDOS WHERE ID_PEDIDO = ?");
+            $ps = $cn->prepare("SELECT TOTAL, ADELANTO FROM PEDIDOS WHERE ID_PEDIDO = ?");
             $ps->execute([$idPedido]);
             $fila = $ps->fetch();
             if ($fila === false) {
@@ -145,10 +153,10 @@ class PedidoDAO
             }
 
             $ps = $cn->prepare(
-                "UPDATE dbo.PEDIDOS SET ADELANTO = ADELANTO + ?, "
+                "UPDATE PEDIDOS SET ADELANTO = ADELANTO + ?, "
                 . "ESTADO = CASE WHEN ADELANTO + ? >= TOTAL THEN 'COMPLETO' ELSE ESTADO END, "
                 . "FECHA_PAGO_TOTAL = CASE WHEN ADELANTO + ? >= TOTAL "
-                . "THEN SYSUTCDATETIME() ELSE FECHA_PAGO_TOTAL END "
+                . "THEN NOW(3) ELSE FECHA_PAGO_TOTAL END "
                 . "WHERE ID_PEDIDO = ? AND ESTADO IN ('PENDIENTE', 'COMPLETO')"
             );
             $ps->execute([$monto, $monto, $monto, $idPedido]);
@@ -171,7 +179,7 @@ class PedidoDAO
     public function marcarHecho(int $idPedido): void
     {
         $this->ejecutarEstado(
-            "UPDATE dbo.PEDIDOS SET ESTADO_PRODUCCION = 'HECHO' "
+            "UPDATE PEDIDOS SET ESTADO_PRODUCCION = 'HECHO' "
             . "WHERE ID_PEDIDO = ? AND ESTADO_PRODUCCION = 'PENDIENTE'",
             $idPedido
         );
@@ -181,7 +189,7 @@ class PedidoDAO
     public function recoger(int $idPedido): void
     {
         $this->ejecutarEstado(
-            "UPDATE dbo.PEDIDOS SET ESTADO = 'RECOGIDO' "
+            "UPDATE PEDIDOS SET ESTADO = 'RECOGIDO' "
             . "WHERE ID_PEDIDO = ? AND ADELANTO >= TOTAL AND ESTADO = 'COMPLETO'",
             $idPedido
         );
@@ -212,7 +220,7 @@ class PedidoDAO
             }
 
             $ps = $cn->prepare(
-                "UPDATE dbo.PEDIDOS SET ESTADO = 'CANCELADO', ESTADO_PRODUCCION = 'CANCELADO' "
+                "UPDATE PEDIDOS SET ESTADO = 'CANCELADO', ESTADO_PRODUCCION = 'CANCELADO' "
                 . "WHERE ID_PEDIDO = ? AND ESTADO_PRODUCCION = 'PENDIENTE'"
             );
             $ps->execute([$idPedido]);
@@ -238,24 +246,9 @@ class PedidoDAO
     /** Lista pedidos; q filtra por nombre, celular o quién recoge (todos). */
     public function listar(?string $q = null, ?int $idUsuario = null): array
     {
-        $filtro = ($q === null || trim($q) === '') ? null : '%' . trim($q) . '%';
-
         $cn = ConexionDB::obtener();
         $ps = $cn->prepare(self::SQL_LISTAR);
-        for ($i = 1; $i <= 4; $i++) {
-            if ($filtro === null) {
-                $ps->bindValue($i, null, PDO::PARAM_NULL);
-            } else {
-                $ps->bindValue($i, $filtro, PDO::PARAM_STR);
-            }
-        }
-        if ($idUsuario === null) {
-            $ps->bindValue(5, null, PDO::PARAM_NULL);
-            $ps->bindValue(6, null, PDO::PARAM_NULL);
-        } else {
-            $ps->bindValue(5, $idUsuario, PDO::PARAM_INT);
-            $ps->bindValue(6, $idUsuario, PDO::PARAM_INT);
-        }
+        $this->ligarFiltros($ps, $q, $idUsuario);
         $ps->execute();
 
         $lista = [];
@@ -263,6 +256,52 @@ class PedidoDAO
             $lista[] = $this->mapear($fila);
         }
         return $lista;
+    }
+
+    /** Lista pedidos acotados a página, búsqueda y usuario propietario. */
+    public function listarPaginado(
+        ?string $q,
+        ?int $idUsuario,
+        int $pagina,
+        int $tamano
+    ): Pagina {
+        $cn = ConexionDB::obtener();
+        $conteo = $cn->prepare(self::SQL_CONTAR);
+        $this->ligarFiltros($conteo, $q, $idUsuario);
+        $conteo->execute();
+        $total = (int) $conteo->fetchColumn();
+
+        $tamano = max(1, $tamano);
+        $pagina = min(max(1, $pagina), max(1, (int) ceil($total / $tamano)));
+        $offset = Paginacion::offset($pagina, $tamano);
+        $ps = $cn->prepare(self::SQL_LISTAR . " LIMIT {$tamano} OFFSET {$offset}");
+        $this->ligarFiltros($ps, $q, $idUsuario);
+        $ps->execute();
+
+        $lista = [];
+        while ($fila = $ps->fetch()) {
+            $lista[] = $this->mapear($fila);
+        }
+        return new Pagina($lista, $pagina, $tamano, $total);
+    }
+
+    private function ligarFiltros(PDOStatement $ps, ?string $q, ?int $idUsuario): void
+    {
+        $filtro = ($q === null || trim($q) === '') ? null : '%' . trim($q) . '%';
+        for ($i = 1; $i <= 4; $i++) {
+            $ps->bindValue(
+                $i,
+                $filtro,
+                $filtro === null ? PDO::PARAM_NULL : PDO::PARAM_STR
+            );
+        }
+        for ($i = 5; $i <= 6; $i++) {
+            $ps->bindValue(
+                $i,
+                $idUsuario,
+                $idUsuario === null ? PDO::PARAM_NULL : PDO::PARAM_INT
+            );
+        }
     }
 
     /** Busca un pedido por id con sus líneas, o null si no existe. */
@@ -295,9 +334,9 @@ class PedidoDAO
             $p->fechaRecojo,   // base de FECHA_LIMITE_RECOJO
             $p->estado,        // decide FECHA_PAGO_TOTAL
         ]);
-        $id = $ps->fetchColumn();
-        $ps->closeCursor();
-        if ($id === false || $id === null) {
+        // Misma conexión y mismo lote: el ID generado es el de este INSERT.
+        $id = $cn->lastInsertId();
+        if ($id === false || $id === null || $id === '0') {
             throw new \PDOException('No se pudo crear el pedido');
         }
         return (int) $id;
