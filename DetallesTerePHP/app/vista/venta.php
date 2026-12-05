@@ -94,6 +94,11 @@ $q = $q ?? '';
                     </table>
                 </div>
             <?php endif; ?>
+            <?php
+            $pagRuta = '/venta';
+            $pagParams = $q !== '' ? ['q' => $q] : [];
+            require APP_RUTA . '/app/vista/comunes/paginacion.php';
+            ?>
         </div>
     <?php endif; ?>
 
