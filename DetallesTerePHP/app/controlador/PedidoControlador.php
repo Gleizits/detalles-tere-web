@@ -7,6 +7,7 @@ use Dao\InventarioDAO;
 use Dao\PedidoDAO;
 use Modelo\DetalleVenta;
 use Modelo\Pedido;
+use Paginacion;
 use Throwable;
 
 /**
@@ -43,8 +44,16 @@ final class PedidoControlador extends ControladorBase
         $usuario = $this->usuario();
         $idUsuario = $usuario->esAdmin() ? null : $usuario->id;
 
+        $pagina = (new PedidoDAO())->listarPaginado(
+            $q,
+            $idUsuario,
+            Paginacion::parsearPagina(valorParam(Paginacion::PARAMETRO)),
+            Paginacion::TAMANO_LISTA
+        );
+
         $this->ver('pedidos', 'Pedidos reservados', '/pedidos', [
-            'pedidos' => (new PedidoDAO())->listar($q, $idUsuario),
+            'pedidos' => $pagina->items(),
+            'pagina'  => $pagina,
             'q'       => $q,
         ]);
     }
@@ -52,7 +61,12 @@ final class PedidoControlador extends ControladorBase
     private function mostrarFormulario(): void
     {
         $q = valorParam('q');
-        $items = (new InventarioDAO())->listar($q);
+        $pagina = (new InventarioDAO())->listarPaginado(
+            $q,
+            Paginacion::parsearPagina(valorParam(Paginacion::PARAMETRO)),
+            Paginacion::TAMANO_CATALOGO
+        );
+        $items = $pagina->items();
 
         // Un empleado no ve costos de compra.
         if (!$this->esAdmin()) {
@@ -69,6 +83,7 @@ final class PedidoControlador extends ControladorBase
 
         $this->ver('pedido_form', 'Nuevo pedido reservado', '/pedidos', [
             'items'        => $items,
+            'pagina'       => $pagina,
             'q'            => $q,
             'carrito'      => $carrito,
             'totalCarrito' => round($total, 2),
