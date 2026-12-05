@@ -13,10 +13,10 @@ use ConexionDB;
 class ClienteDAO
 {
     private const SQL_POR_WSP =
-        "SELECT ID_CLIENTE, NOMBRE, NUM_WSP FROM dbo.CLIENTE WHERE NUM_WSP = ?";
+        "SELECT ID_CLIENTE, NOMBRE, NUM_WSP FROM CLIENTE WHERE NUM_WSP = ?";
 
     private const SQL_INSERT =
-        "INSERT INTO dbo.CLIENTE (NOMBRE, NUM_WSP) VALUES (?, ?)";
+        "INSERT INTO CLIENTE (NOMBRE, NUM_WSP) VALUES (?, ?)";
 
     /** Busca un cliente por número de WhatsApp/celular, o null si no existe. */
     public function buscarPorWsp(string $numWsp): ?Cliente
