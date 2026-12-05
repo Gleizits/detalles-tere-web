@@ -107,6 +107,11 @@ $estados = $estados ?? [];
                 <?php endforeach; ?>
             </tbody>
         </table>
+        <?php
+        $pagRuta = '/inventario';
+        $pagParams = $q !== '' ? ['q' => $q] : [];
+        require APP_RUTA . '/app/vista/comunes/paginacion.php';
+        ?>
     </div>
 <?php endif; ?>
 
