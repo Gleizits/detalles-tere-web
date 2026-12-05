@@ -42,7 +42,8 @@ $camposEditar = $camposEditar ?? ['correo' => null, 'estado' => true];
                         </td>
                         <td class="text-end">
                             <a class="btn btn-sm btn-outline-secondary"
-                               href="<?= e(url('/usuarios?editar=' . (int) $u->id)) ?>">
+                               href="<?= e(url('/usuarios?editar=' . (int) $u->id
+                                   . '&page=' . (int) $pagina->pagina())) ?>">
                                 <i class="bi bi-pencil-square me-1" aria-hidden="true"></i>Editar
                             </a>
                         </td>
@@ -50,6 +51,17 @@ $camposEditar = $camposEditar ?? ['correo' => null, 'estado' => true];
                 <?php endforeach; ?>
             </tbody>
         </table>
+        <?php
+        $pagRuta = '/usuarios';
+        $pagParams = [];
+        if (($usuarioEditar->id ?? 0) > 0) {
+            $pagParams['editar'] = (string) $usuarioEditar->id;
+        }
+        if (!empty($nuevo)) {
+            $pagParams['nuevo'] = '1';
+        }
+        require APP_RUTA . '/app/vista/comunes/paginacion.php';
+        ?>
     </div>
 
     <?php if ($editando || $nuevo): ?>
@@ -57,6 +69,7 @@ $camposEditar = $camposEditar ?? ['correo' => null, 'estado' => true];
             <h2 class="h4 mb-3"><?= $editando ? 'Editar usuario' : 'Nuevo usuario' ?></h2>
             <form method="post" action="<?= e(url('/usuarios')) ?>" autocomplete="off">
                 <input type="hidden" name="csrfToken" value="<?= e($csrfToken) ?>">
+                <input type="hidden" name="page" value="<?= (int) $pagina->pagina() ?>">
                 <input type="hidden" name="accion" value="<?= $editando ? 'editar' : 'crear' ?>">
                 <?php if ($editando): ?>
                     <input type="hidden" name="id" value="<?= (int) $usuarioEditar->id ?>">
@@ -111,7 +124,8 @@ $camposEditar = $camposEditar ?? ['correo' => null, 'estado' => true];
                 <?php endif; ?>
                 <div class="d-flex gap-2">
                     <button class="btn btn-app btn-app-primary" type="submit">Guardar usuario</button>
-                    <a class="btn btn-outline-secondary" href="<?= e(url('/usuarios')) ?>">Cancelar</a>
+                    <a class="btn btn-outline-secondary"
+                       href="<?= e(url('/usuarios?page=' . (int) $pagina->pagina())) ?>">Cancelar</a>
                 </div>
             </form>
         </div>
