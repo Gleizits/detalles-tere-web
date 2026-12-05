@@ -36,7 +36,7 @@ function numJs($valor): string
 }
 
 /**
- * Fecha u hora desde un string de SQL Server (datetime2 / date).
+ * Fecha u hora desde un string de fecha/hora de MySQL (DATETIME / DATE).
  * Formatos equivalentes a los pattern de fmt:formatDate:
  *   fecha($v)             -> dd/MM/yyyy
  *   fecha($v, 'H:i')      -> solo hora
@@ -47,7 +47,7 @@ function fecha(?string $valor, string $formato = 'd/m/Y'): string
     if ($valor === null || trim($valor) === '') {
         return '';
     }
-    // Recorta los 7 decimales de datetime2: 2026-11-24 21:51:37.1234567
+    // Recorta los decimales fraccionarios de DATETIME(3): 2026-11-24 21:51:37.123
     $valor = preg_replace('/\.\d+$/', '', trim($valor));
     $ts = strtotime($valor);
     return $ts === false ? '' : date($formato, $ts);
