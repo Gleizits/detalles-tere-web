@@ -6,7 +6,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title><?= e($titulo ?? 'Error') ?> · DetallesTere</title>
     <link rel="stylesheet" href="<?= url('/assets/css/bootstrap.min.css') ?>">
-    <link rel="stylesheet" href="<?= url('/assets/css/app.css?v=2026-11-24a') ?>">
+    <link rel="stylesheet" href="<?= url('/assets/css/app.css?v=2026-12-05a') ?>">
 </head>
 <body class="bg-light">
 <div class="container">
