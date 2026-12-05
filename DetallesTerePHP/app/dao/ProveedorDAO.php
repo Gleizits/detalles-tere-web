@@ -10,10 +10,10 @@ use ConexionDB;
 class ProveedorDAO
 {
     private const SQL_LISTAR =
-        "SELECT ID_PROVEEDOR, NOMBRE, NUMERO FROM dbo.PROVEEDOR ORDER BY NOMBRE";
+        "SELECT ID_PROVEEDOR, NOMBRE, NUMERO FROM PROVEEDOR ORDER BY NOMBRE";
 
     private const SQL_CREAR =
-        "INSERT INTO dbo.PROVEEDOR (NOMBRE, NUMERO) VALUES (?, ?)";
+        "INSERT INTO PROVEEDOR (NOMBRE, NUMERO) VALUES (?, ?)";
 
     /** @return Proveedor[] */
     public function listar(): array
