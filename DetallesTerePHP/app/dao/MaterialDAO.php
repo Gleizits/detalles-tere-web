@@ -15,8 +15,8 @@ class MaterialDAO
     private const SQL_LISTAR =
         "SELECT m.ID_MATERIAL, m.ID_CATEGORIA, m.NOMBRE, m.TIPO, m.PRECIO_COMPRA, m.PRECIO_VENTA,
                 c.NOMBRE AS CATEGORIA
-         FROM dbo.MATERIAL m
-         LEFT JOIN dbo.CATEGORIA c ON m.ID_CATEGORIA = c.ID_CATEGORIA
+         FROM MATERIAL m
+         LEFT JOIN CATEGORIA c ON m.ID_CATEGORIA = c.ID_CATEGORIA
          ORDER BY m.NOMBRE";
 
     /** @return Material[] */
@@ -33,7 +33,7 @@ class MaterialDAO
 
     public function insertar(Material $m): int
     {
-        $sql = "INSERT INTO dbo.MATERIAL (ID_CATEGORIA, NOMBRE, TIPO, PRECIO_COMPRA, PRECIO_VENTA)
+        $sql = "INSERT INTO MATERIAL (ID_CATEGORIA, NOMBRE, TIPO, PRECIO_COMPRA, PRECIO_VENTA)
                 VALUES (?, ?, ?, ?, ?)";
         return ConexionDB::insertarId($sql, [
             $m->idCategoria, $m->nombre, $m->tipo, $m->precioCompra, $m->precioVenta
@@ -42,7 +42,7 @@ class MaterialDAO
 
     public function actualizar(Material $m): void
     {
-        $sql = "UPDATE dbo.MATERIAL SET ID_CATEGORIA=?, NOMBRE=?, TIPO=?, PRECIO_COMPRA=?, PRECIO_VENTA=?
+        $sql = "UPDATE MATERIAL SET ID_CATEGORIA=?, NOMBRE=?, TIPO=?, PRECIO_COMPRA=?, PRECIO_VENTA=?
                 WHERE ID_MATERIAL=?";
         $cn = ConexionDB::obtener();
         $ps = $cn->prepare($sql);
@@ -53,7 +53,7 @@ class MaterialDAO
 
     public function eliminar(int $id): void
     {
-        $sql = "DELETE FROM dbo.MATERIAL WHERE ID_MATERIAL=?";
+        $sql = "DELETE FROM MATERIAL WHERE ID_MATERIAL=?";
         $cn = ConexionDB::obtener();
         $ps = $cn->prepare($sql);
         $ps->execute([$id]);
