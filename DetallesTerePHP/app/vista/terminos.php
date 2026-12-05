@@ -91,7 +91,7 @@
     <div class="col-12 col-lg-7">
         <div class="app-card p-4">
             <h2 class="h4 mb-3">Términos registrados</h2>
-            <?php if ($terminos === []): ?>
+            <?php if ($terminosPagina === []): ?>
                 <p class="text-muted mb-0">Todavía no hay términos registrados.</p>
             <?php else: ?>
                 <div class="table-responsive">
@@ -100,7 +100,7 @@
                             <tr><th>Término</th><th>Artículos asociados</th></tr>
                         </thead>
                         <tbody>
-                            <?php foreach ($terminos as $termino): ?>
+                            <?php foreach ($terminosPagina as $termino): ?>
                                 <tr>
                                     <td class="nombre-item"><?= e($termino->palabra) ?></td>
                                     <td>
@@ -116,6 +116,11 @@
                         </tbody>
                     </table>
                 </div>
+                <?php
+                $pagRuta = '/terminos';
+                $pagParams = [];
+                require APP_RUTA . '/app/vista/comunes/paginacion.php';
+                ?>
             <?php endif; ?>
         </div>
     </div>
