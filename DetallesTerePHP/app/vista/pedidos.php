@@ -92,5 +92,10 @@ $estadoBadge = static function (string $estado): array {
                 <?php endforeach; ?>
             </tbody>
         </table>
+        <?php
+        $pagRuta = '/pedidos';
+        $pagParams = $q !== '' ? ['q' => $q] : [];
+        require APP_RUTA . '/app/vista/comunes/paginacion.php';
+        ?>
     </div>
 <?php endif; ?>
