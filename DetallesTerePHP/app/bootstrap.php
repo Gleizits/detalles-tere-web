@@ -78,9 +78,10 @@ session_name('DETALLESTERESESS');
 session_start();
 
 // ------------------------------------------------------------------
-// Errores: se registran en log, nunca se muestran en pantalla.
+// En producción no se muestran errores; en desarrollo local se facilitan.
 // ------------------------------------------------------------------
-ini_set('display_errors', '0');
+$produccion = (bool) ($cfg['produccion'] ?? true);
+ini_set('display_errors', $produccion ? '0' : '1');
 ini_set('log_errors', '1');
 ini_set('error_log', APP_RUTA . '/var/log/app.log');
 
