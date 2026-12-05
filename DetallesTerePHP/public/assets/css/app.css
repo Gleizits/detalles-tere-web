@@ -647,6 +647,59 @@ body.menu-abierto .app-sidebar { transform: translateX(0); }
   color: #fff !important;
 }
 
+/* Variante compacta para tablas anchas (p. ej. Inventario con 10 columnas) */
+.tabla-app.tabla-compacta { font-size: .9rem; }
+.tabla-app.tabla-compacta th,
+.tabla-app.tabla-compacta td { padding: .62rem .55rem; vertical-align: middle; }
+.tabla-app.tabla-compacta thead th { font-size: .74rem; letter-spacing: .03em; }
+.tabla-app.tabla-compacta .btn-sm { padding: .24rem .5rem; font-size: .82rem; }
+.tabla-app.tabla-compacta .tipo-item { display: block; margin-left: 0; font-size: .8rem; }
+
+/* ---------- Paginación ---------- */
+.paginacion-barra {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: .75rem;
+  padding: .85rem 1rem;
+  border-top: 1px solid var(--c-borde);
+}
+.paginacion-resumen {
+  font-size: .9rem;
+  color: var(--c-suave);
+}
+.paginacion-lista {
+  flex-wrap: wrap;
+  gap: .25rem;
+}
+.paginacion-lista .page-link {
+  border-radius: .5rem;
+  border: 1px solid var(--c-borde);
+  color: var(--c-primario);
+  background: var(--c-surface);
+  font-weight: 600;
+  min-width: 2.15rem;
+  text-align: center;
+  padding: .32rem .6rem;
+}
+.paginacion-lista .page-link:hover {
+  background: var(--c-rosa-suave);
+  border-color: var(--c-rosa-borde);
+  color: var(--c-primario-h);
+}
+.paginacion-lista .page-item.active .page-link {
+  background: var(--c-primario);
+  border-color: var(--c-primario);
+  color: #fff;
+}
+.paginacion-lista .page-item.disabled .page-link {
+  color: var(--c-suave);
+  background: var(--c-fondo);
+  border-color: var(--c-borde);
+  opacity: .65;
+}
+
 /* Respeta a quienes prefieren menos movimiento */
 @media (prefers-reduced-motion: reduce) {
   * { transition: none !important; animation: none !important; }
