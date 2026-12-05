@@ -18,45 +18,45 @@ use ExcepcionNegocio;
 class VentaDAO
 {
     private const SQL_INSERTAR_VENTA =
-        "INSERT INTO dbo.VENTA (ID_CAJA, TOTAL, TIPO_PAGO, ESTADO, FECHA_VENTA) "
-        . "OUTPUT INSERTED.ID_VENTA VALUES (?, ?, ?, ?, SYSUTCDATETIME())";
+        "INSERT INTO VENTA (ID_CAJA, TOTAL, TIPO_PAGO, ESTADO, FECHA_VENTA) "
+        . "VALUES (?, ?, ?, ?, NOW(3))";
 
     private const SQL_INSERTAR_DETALLE =
-        "INSERT INTO dbo.DETALLE_VENTA "
+        "INSERT INTO DETALLE_VENTA "
         . "(ID_INVENTARIO, CANTIDAD, COSTO_UNITARIO, SUBTOTAL, ID_CAJA, ID_VENTA, "
         . " FECHA_CREACION, ESTADO) "
-        . "VALUES (?, ?, ?, ?, ?, ?, SYSUTCDATETIME(), 'VENDIDO')";
+        . "VALUES (?, ?, ?, ?, ?, ?, NOW(3), 'VENDIDO')";
 
     private const SQL_INSERTAR_DETALLE_COTIZACION =
-        "INSERT INTO dbo.DETALLE_VENTA "
+        "INSERT INTO DETALLE_VENTA "
         . "(ID_INVENTARIO, CANTIDAD, COSTO_UNITARIO, SUBTOTAL, ID_CAJA, ID_VENTA, "
         . " FECHA_CREACION, FECHA_VENCIMIENTO, ESTADO) "
-        . "VALUES (?, ?, ?, ?, NULL, ?, SYSUTCDATETIME(), "
-        . "        DATEADD(HOUR, 24, SYSUTCDATETIME()), 'COTIZACION')";
+        . "VALUES (?, ?, ?, ?, NULL, ?, NOW(3), "
+        . "        DATE_ADD(NOW(3), INTERVAL 24 HOUR), 'COTIZACION')";
 
     private const SQL_DESCONTAR_STOCK =
-        "UPDATE dbo.INVENTARIO SET STOCK_ACT = STOCK_ACT - ? "
+        "UPDATE INVENTARIO SET STOCK_ACT = STOCK_ACT - ? "
         . "WHERE ID_INVENTARIO = ? AND STOCK_ACT >= ?";
 
     private const SQL_MOVIMIENTO =
-        "INSERT INTO dbo.MOVIMIENTO_INVENTARIO "
+        "INSERT INTO MOVIMIENTO_INVENTARIO "
         . "(ID_USUARIO, ID_INVENTARIO, FECHA_MOVIMIENTO, TIPO_MOVIMIENTO, CANTIDAD) "
-        . "VALUES (?, ?, SYSUTCDATETIME(), 'SALIDA', ?)";
+        . "VALUES (?, ?, NOW(3), 'SALIDA', ?)";
 
     private const SQL_COTIZACIONES =
         "SELECT v.ID_VENTA, v.TOTAL, v.FECHA_VENTA, "
         . "COUNT(d.ID_DETALLE_VENTA) AS NUM_LINEAS, "
-        . "STRING_AGG(CAST(COALESCE(p.NOMBRE, m.NOMBRE, a.NOMBRE) AS NVARCHAR(200)) "
-        . "          + ' x' + CAST(d.CANTIDAD AS VARCHAR(10)), ', ') "
-        . "    WITHIN GROUP (ORDER BY d.ID_DETALLE_VENTA) AS RESUMEN "
-        . "FROM dbo.VENTA v "
-        . "JOIN dbo.DETALLE_VENTA d ON d.ID_VENTA = v.ID_VENTA "
-        . "JOIN dbo.INVENTARIO i ON d.ID_INVENTARIO = i.ID_INVENTARIO "
-        . "LEFT JOIN dbo.PRODUCTO p ON i.ID_PRODUCTO = p.ID_PRODUCTO "
-        . "LEFT JOIN dbo.MATERIAL m ON i.ID_MATERIAL = m.ID_MATERIAL "
-        . "LEFT JOIN dbo.ARREGLO a ON i.ID_DETALLE = a.ID_DETALLE "
+        . "GROUP_CONCAT(CONCAT(CAST(COALESCE(p.NOMBRE, m.NOMBRE, a.NOMBRE) AS CHAR(200)), "
+        . "          ' x', CAST(d.CANTIDAD AS CHAR(10))) "
+        . "    ORDER BY d.ID_DETALLE_VENTA SEPARATOR ', ') AS RESUMEN "
+        . "FROM VENTA v "
+        . "JOIN DETALLE_VENTA d ON d.ID_VENTA = v.ID_VENTA "
+        . "JOIN INVENTARIO i ON d.ID_INVENTARIO = i.ID_INVENTARIO "
+        . "LEFT JOIN PRODUCTO p ON i.ID_PRODUCTO = p.ID_PRODUCTO "
+        . "LEFT JOIN MATERIAL m ON i.ID_MATERIAL = m.ID_MATERIAL "
+        . "LEFT JOIN ARREGLO a ON i.ID_DETALLE = a.ID_DETALLE "
         . "WHERE v.ESTADO = 'COTIZACION' "
-        . "  AND v.FECHA_VENTA >= DATEADD(HOUR, -24, SYSUTCDATETIME()) "
+        . "  AND v.FECHA_VENTA >= DATE_ADD(NOW(3), INTERVAL -24 HOUR) "
         . "GROUP BY v.ID_VENTA, v.TOTAL, v.FECHA_VENTA "
         . "ORDER BY v.FECHA_VENTA DESC";
 
@@ -64,22 +64,22 @@ class VentaDAO
         "SELECT d.ID_DETALLE_VENTA, d.ID_INVENTARIO, d.CANTIDAD, d.COSTO_UNITARIO, "
         . "d.SUBTOTAL, d.ESTADO, i.STOCK_ACT, "
         . "COALESCE(p.NOMBRE, m.NOMBRE, a.NOMBRE) AS NOMBRE "
-        . "FROM dbo.DETALLE_VENTA d "
-        . "JOIN dbo.INVENTARIO i ON d.ID_INVENTARIO = i.ID_INVENTARIO "
-        . "JOIN dbo.VENTA v ON v.ID_VENTA = d.ID_VENTA AND v.ESTADO = 'COTIZACION' "
-        . "LEFT JOIN dbo.PRODUCTO p ON i.ID_PRODUCTO = p.ID_PRODUCTO "
-        . "LEFT JOIN dbo.MATERIAL m ON i.ID_MATERIAL = m.ID_MATERIAL "
-        . "LEFT JOIN dbo.ARREGLO a ON i.ID_DETALLE = a.ID_DETALLE "
+        . "FROM DETALLE_VENTA d "
+        . "JOIN INVENTARIO i ON d.ID_INVENTARIO = i.ID_INVENTARIO "
+        . "JOIN VENTA v ON v.ID_VENTA = d.ID_VENTA AND v.ESTADO = 'COTIZACION' "
+        . "LEFT JOIN PRODUCTO p ON i.ID_PRODUCTO = p.ID_PRODUCTO "
+        . "LEFT JOIN MATERIAL m ON i.ID_MATERIAL = m.ID_MATERIAL "
+        . "LEFT JOIN ARREGLO a ON i.ID_DETALLE = a.ID_DETALLE "
         . "WHERE d.ID_VENTA = ? ORDER BY d.ID_DETALLE_VENTA";
 
     private const SQL_BORRAR_LINEAS_EXPIRADAS =
-        "DELETE FROM dbo.DETALLE_VENTA "
+        "DELETE FROM DETALLE_VENTA "
         . "WHERE ESTADO = 'COTIZACION' AND FECHA_VENCIMIENTO IS NOT NULL "
-        . "  AND FECHA_VENCIMIENTO < SYSUTCDATETIME()";
+        . "  AND FECHA_VENCIMIENTO < NOW(3)";
 
     private const SQL_BORRAR_CABECERAS_EXPIRADAS =
-        "DELETE FROM dbo.VENTA WHERE ESTADO = 'COTIZACION' AND NOT EXISTS ("
-        . "  SELECT 1 FROM dbo.DETALLE_VENTA d WHERE d.ID_VENTA = VENTA.ID_VENTA)";
+        "DELETE FROM VENTA WHERE ESTADO = 'COTIZACION' AND NOT EXISTS ("
+        . "  SELECT 1 FROM DETALLE_VENTA d WHERE d.ID_VENTA = VENTA.ID_VENTA)";
 
     private CreditoClienteDAO $creditoDAO;
 
@@ -235,7 +235,7 @@ class VentaDAO
 
             // 1) Marcar cabecera como vendida (solo si aún es cotización).
             $ps = $cn->prepare(
-                "UPDATE dbo.VENTA SET ID_CAJA = ?, TIPO_PAGO = ?, ESTADO = 'VENDIDO' "
+                "UPDATE VENTA SET ID_CAJA = ?, TIPO_PAGO = ?, ESTADO = 'VENDIDO' "
                 . "WHERE ID_VENTA = ? AND ESTADO = 'COTIZACION'"
             );
             $ps->execute([$idCaja, $tipoPago, $idVenta]);
@@ -245,7 +245,7 @@ class VentaDAO
 
             // 2) Marcar líneas como vendidas y fijar la caja.
             $cn->prepare(
-                "UPDATE dbo.DETALLE_VENTA SET ID_CAJA = ?, ESTADO = 'VENDIDO' "
+                "UPDATE DETALLE_VENTA SET ID_CAJA = ?, ESTADO = 'VENDIDO' "
                 . "WHERE ID_VENTA = ? AND ESTADO = 'COTIZACION'"
             )->execute([$idCaja, $idVenta]);
 
@@ -309,9 +309,9 @@ class VentaDAO
         $ps->bindValue(4, $estado, PDO::PARAM_STR);
         $ps->execute();
 
-        $id = $ps->fetchColumn();
-        $ps->closeCursor();
-        if ($id === false || $id === null) {
+        // Misma conexión y mismo lote: el ID generado es el de este INSERT.
+        $id = $cn->lastInsertId();
+        if ($id === false || $id === null || $id === '0') {
             throw new \PDOException('No se pudo crear la venta');
         }
         return (int) $id;
@@ -359,7 +359,7 @@ class VentaDAO
     private function obtenerLineasCn(PDO $cn, int $idVenta): array
     {
         $ps = $cn->prepare(
-            "SELECT ID_INVENTARIO, CANTIDAD FROM dbo.DETALLE_VENTA "
+            "SELECT ID_INVENTARIO, CANTIDAD FROM DETALLE_VENTA "
             . "WHERE ID_VENTA = ? AND ESTADO = 'COTIZACION'"
         );
         $ps->execute([$idVenta]);
