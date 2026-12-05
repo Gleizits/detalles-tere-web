@@ -4,6 +4,7 @@ namespace Controlador;
 
 use Dao\TerminoDAO;
 use InvalidArgumentException;
+use Paginacion;
 use Throwable;
 
 /**
@@ -67,10 +68,16 @@ final class TerminoControlador extends ControladorBase
     private function cargarVista(?string $error = null): never
     {
         $dao = new TerminoDAO();
+        $pagina = $dao->listarPaginado(
+            Paginacion::parsearPagina(valorParam(Paginacion::PARAMETRO)),
+            Paginacion::TAMANO_LISTA
+        );
         $this->ver('terminos', 'Términos de búsqueda', '/terminos', [
-            'terminos'   => $dao->listar(),
-            'inventario' => $dao->listarInventarioActivo(),
-            'error'      => $error,
+            'terminos'         => $dao->listar(),
+            'terminosPagina'   => $pagina->items(),
+            'pagina'           => $pagina,
+            'inventario'       => $dao->listarInventarioActivo(),
+            'error'            => $error,
         ]);
     }
 
