@@ -15,8 +15,8 @@ class ProductoDAO
     private const SQL_LISTAR =
         "SELECT p.ID_PRODUCTO, p.ID_CATEGORIA, p.NOMBRE, p.TIPO, p.PRECIO_COMPRA, p.PRECIO_VENTA,
                 c.NOMBRE AS CATEGORIA
-         FROM dbo.PRODUCTO p
-         LEFT JOIN dbo.CATEGORIA c ON p.ID_CATEGORIA = c.ID_CATEGORIA
+         FROM PRODUCTO p
+         LEFT JOIN CATEGORIA c ON p.ID_CATEGORIA = c.ID_CATEGORIA
          ORDER BY p.NOMBRE";
 
     /** @return Producto[] */
@@ -43,7 +43,7 @@ class ProductoDAO
 
     public function insertar(Producto $p): int
     {
-        $sql = "INSERT INTO dbo.PRODUCTO (ID_CATEGORIA, NOMBRE, TIPO, PRECIO_COMPRA, PRECIO_VENTA)
+        $sql = "INSERT INTO PRODUCTO (ID_CATEGORIA, NOMBRE, TIPO, PRECIO_COMPRA, PRECIO_VENTA)
                 VALUES (?, ?, ?, ?, ?)";
         $id = ConexionDB::insertarId($sql, [
             $p->idCategoria, $p->nombre, $p->tipo, $p->precioCompra, $p->precioVenta
@@ -53,7 +53,7 @@ class ProductoDAO
 
     public function actualizar(Producto $p): void
     {
-        $sql = "UPDATE dbo.PRODUCTO SET ID_CATEGORIA=?, NOMBRE=?, TIPO=?, PRECIO_COMPRA=?, PRECIO_VENTA=?
+        $sql = "UPDATE PRODUCTO SET ID_CATEGORIA=?, NOMBRE=?, TIPO=?, PRECIO_COMPRA=?, PRECIO_VENTA=?
                 WHERE ID_PRODUCTO=?";
         $cn = ConexionDB::obtener();
         $ps = $cn->prepare($sql);
@@ -64,7 +64,7 @@ class ProductoDAO
 
     public function eliminar(int $id): void
     {
-        $sql = "DELETE FROM dbo.PRODUCTO WHERE ID_PRODUCTO=?";
+        $sql = "DELETE FROM PRODUCTO WHERE ID_PRODUCTO=?";
         $cn = ConexionDB::obtener();
         $ps = $cn->prepare($sql);
         $ps->execute([$id]);
