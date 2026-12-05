@@ -10,7 +10,7 @@
     <link rel="icon" type="image/png" href="<?= url('/assets/img/logo.png') ?>">
     <link rel="stylesheet" href="<?= url('/assets/css/bootstrap.min.css') ?>">
     <link rel="stylesheet" href="<?= url('/assets/css/bootstrap-icons.min.css') ?>">
-    <link rel="stylesheet" href="<?= url('/assets/css/app.css?v=2026-11-24a') ?>">
+    <link rel="stylesheet" href="<?= url('/assets/css/app.css?v=2026-12-05a') ?>">
 </head>
 <body>
     <div class="login-envoltorio">
