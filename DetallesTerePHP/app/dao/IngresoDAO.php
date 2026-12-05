@@ -15,51 +15,52 @@ use ExcepcionNegocio;
 class IngresoDAO
 {
     private const SQL_INSERTAR =
-        "INSERT INTO dbo.INGRESO (ID_PROVEEDOR, ID_USUARIO, FECHA_INGRESO) "
-        . "OUTPUT INSERTED.ID_INGRESO VALUES (?, ?, ?)";
+        "INSERT INTO INGRESO (ID_PROVEEDOR, ID_USUARIO, FECHA_INGRESO) "
+        . "VALUES (?, ?, ?)";
 
-    // TOP con parámetro no se puede preparar en SQL Server: el límite se
-    // inyecta como entero validado en listarRecientes(), como en CajaDAO.
+    // El límite no admite parámetro en MySQL: se inyecta como entero ya
+    // validado en listarRecientes(), como en CajaDAO.
     private const SQL_LISTAR_RECIENTES =
         "SELECT i.FECHA_INGRESO, p.NOMBRE AS PROVEEDOR, "
         . "COALESCE(pr.NOMBRE, m.NOMBRE, a.NOMBRE) AS ARTICULO, "
         . "d.CANTIDAD, d.PRECIO_COMPRA_UNITARIO, d.SUBTOTAL "
-        . "FROM dbo.DETALLE_INGRESO d "
-        . "JOIN dbo.INGRESO i ON i.ID_INGRESO = d.ID_INGRESO "
-        . "JOIN dbo.PROVEEDOR p ON p.ID_PROVEEDOR = i.ID_PROVEEDOR "
-        . "JOIN dbo.INVENTARIO inv ON inv.ID_INVENTARIO = d.ID_INVENTARIO "
-        . "LEFT JOIN dbo.PRODUCTO pr ON pr.ID_PRODUCTO = inv.ID_PRODUCTO "
-        . "LEFT JOIN dbo.MATERIAL m ON m.ID_MATERIAL = inv.ID_MATERIAL "
-        . "LEFT JOIN dbo.ARREGLO a ON a.ID_DETALLE = inv.ID_DETALLE "
+        . "FROM DETALLE_INGRESO d "
+        . "JOIN INGRESO i ON i.ID_INGRESO = d.ID_INGRESO "
+        . "JOIN PROVEEDOR p ON p.ID_PROVEEDOR = i.ID_PROVEEDOR "
+        . "JOIN INVENTARIO inv ON inv.ID_INVENTARIO = d.ID_INVENTARIO "
+        . "LEFT JOIN PRODUCTO pr ON pr.ID_PRODUCTO = inv.ID_PRODUCTO "
+        . "LEFT JOIN MATERIAL m ON m.ID_MATERIAL = inv.ID_MATERIAL "
+        . "LEFT JOIN ARREGLO a ON a.ID_DETALLE = inv.ID_DETALLE "
         . "ORDER BY i.FECHA_INGRESO DESC, d.ID_DETALLE_INGRESO DESC";
 
     private const SQL_LINEA_ACTIVA =
-        "SELECT 1 FROM dbo.INVENTARIO inv "
-        . "LEFT JOIN dbo.PRODUCTO pr ON pr.ID_PRODUCTO = inv.ID_PRODUCTO "
-        . "LEFT JOIN dbo.MATERIAL m ON m.ID_MATERIAL = inv.ID_MATERIAL "
-        . "LEFT JOIN dbo.ARREGLO a ON a.ID_DETALLE = inv.ID_DETALLE "
+        "SELECT 1 FROM INVENTARIO inv "
+        . "LEFT JOIN PRODUCTO pr ON pr.ID_PRODUCTO = inv.ID_PRODUCTO "
+        . "LEFT JOIN MATERIAL m ON m.ID_MATERIAL = inv.ID_MATERIAL "
+        . "LEFT JOIN ARREGLO a ON a.ID_DETALLE = inv.ID_DETALLE "
         . "WHERE inv.ID_INVENTARIO = ? "
         . "AND COALESCE(pr.ESTADO, m.ESTADO, a.ESTADO) = 1";
 
     private const SQL_INSERTAR_DETALLE =
-        "INSERT INTO dbo.DETALLE_INGRESO "
+        "INSERT INTO DETALLE_INGRESO "
         . "(ID_INGRESO, ID_INVENTARIO, CANTIDAD, PRECIO_COMPRA_UNITARIO, SUBTOTAL, OBSERVACIONES) "
         . "VALUES (?, ?, ?, ?, ?, ?)";
 
     private const SQL_ACTUALIZAR_STOCK =
-        "UPDATE dbo.INVENTARIO SET STOCK_ACT = STOCK_ACT + ? WHERE ID_INVENTARIO = ?";
+        "UPDATE INVENTARIO SET STOCK_ACT = STOCK_ACT + ? WHERE ID_INVENTARIO = ?";
 
     // %1$s = tabla entidad, %2$s = clave (valores fijos del propio DAO).
+    // MySQL no admite UPDATE ... FROM: se usa el JOIN múltiple de UPDATE.
     private const SQL_ACTUALIZAR_COSTO =
-        'UPDATE entidad SET PRECIO_COMPRA = ? '
-        . 'FROM dbo.%1$s entidad '
-        . 'JOIN dbo.INVENTARIO inv ON inv.%2$s = entidad.%2$s '
+        'UPDATE %1$s entidad '
+        . 'JOIN INVENTARIO inv ON inv.%2$s = entidad.%2$s '
+        . 'SET entidad.PRECIO_COMPRA = ? '
         . 'WHERE inv.ID_INVENTARIO = ?';
 
     private const SQL_MOVIMIENTO =
-        "INSERT INTO dbo.MOVIMIENTO_INVENTARIO "
+        "INSERT INTO MOVIMIENTO_INVENTARIO "
         . "(ID_USUARIO, ID_INVENTARIO, FECHA_MOVIMIENTO, TIPO_MOVIMIENTO, CANTIDAD) "
-        . "VALUES (?, ?, SYSUTCDATETIME(), 'ENTRADA', ?)";
+        . "VALUES (?, ?, NOW(3), 'ENTRADA', ?)";
 
     /**
      * @param IngresoLinea[]|DetalleIngreso[] $lineas
@@ -94,11 +95,7 @@ class IngresoDAO
     public function listarRecientes(int $limite): array
     {
         $limite = max(1, min(100, $limite));
-        $sql = str_replace(
-            'SELECT i.FECHA_INGRESO',
-            "SELECT TOP {$limite} i.FECHA_INGRESO",
-            self::SQL_LISTAR_RECIENTES
-        );
+        $sql = self::SQL_LISTAR_RECIENTES . " LIMIT {$limite}";
 
         $cn = ConexionDB::obtener();
         $ps = $cn->prepare($sql);
@@ -125,9 +122,9 @@ class IngresoDAO
     {
         $ps = $cn->prepare(self::SQL_INSERTAR);
         $ps->execute([$idProveedor, $idUsuario, $fecha]);
-        $id = $ps->fetchColumn();
-        $ps->closeCursor();
-        if ($id === false || $id === null) {
+        // Misma conexión y mismo lote: el ID generado es el de este INSERT.
+        $id = $cn->lastInsertId();
+        if ($id === false || $id === null || $id === '0') {
             throw new \PDOException('No se pudo crear la cabecera del ingreso.');
         }
         return (int) $id;
