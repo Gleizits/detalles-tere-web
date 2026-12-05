@@ -2,26 +2,25 @@
 
 namespace Controlador;
 
-use ConexionDB;
 use Dao\UsuarioDAO;
 use InvalidArgumentException;
+use Modelo\Pagina;
 use Modelo\Usuario;
+use Paginacion;
 use Throwable;
 
 /**
  * Alta, edición y baja lógica de usuarios (solo admin).
  * Acciones: crear y editar. Al editar al propio usuario se impide la baja.
  *
- * Nota: mientras UsuarioDAO no exponga listar/crear/actualizar (migración en
- * curso), el controlador ejecuta las mismas consultas con la conexión actual.
- * Cuando el DAO las incorpore, se usan desde ahí automáticamente.
  */
 final class UsuarioControlador extends ControladorBase
 {
     /** GET /usuarios (?nuevo=1 | ?editar=id) */
     public function index(): never
     {
-        $datos = $this->listarUsuarios();
+        $numPagina = Paginacion::parsearPagina(valorParam(Paginacion::PARAMETRO));
+        $datos = $this->listarUsuarios($numPagina);
         $usuarios = $datos['usuarios'];
         $campos = $datos['campos'];
 
@@ -34,12 +33,13 @@ final class UsuarioControlador extends ControladorBase
             if ($id === null || $id <= 0) {
                 $error = 'El usuario solicitado no es válido.';
             } else {
-                foreach ($usuarios as $usuario) {
-                    if ($usuario->id === $id) {
-                        $editar = $usuario;
-                        $camposEditar = $campos[$id] ?? $camposEditar;
-                        break;
-                    }
+                // Se busca por ID: el usuario puede estar en otra página.
+                $editar = (new UsuarioDAO())->buscarPorId($id);
+                if ($editar !== null) {
+                    $camposEditar = [
+                        'correo' => $editar->correo,
+                        'estado' => $editar->estado,
+                    ];
                 }
             }
         }
@@ -49,6 +49,7 @@ final class UsuarioControlador extends ControladorBase
             'campos'        => $campos,
             'usuarioEditar' => $editar,
             'camposEditar'  => $camposEditar,
+            'pagina'        => $datos['pagina'],
             'nuevo'         => isset($_GET['nuevo']),
             'error'         => $error,
         ]);
@@ -63,12 +64,12 @@ final class UsuarioControlador extends ControladorBase
             if ($accion === 'crear') {
                 $campos = $this->camposPorFormulario(false);
                 $usuario = $this->leerUsuario(false, $campos);
-                $this->crearUsuario($usuario, $this->password(true), $campos);
+                $this->crearUsuario($usuario, $this->password(true));
             } elseif ($accion === 'editar') {
                 $campos = $this->camposPorFormulario(true);
                 $usuario = $this->leerUsuario(true, $campos);
                 $this->protegerSesionPropia($usuario, $campos);
-                $this->actualizarUsuario($usuario, $this->password(false), $campos);
+                $this->actualizarUsuario($usuario, $this->password(false));
                 $this->actualizarSesionSiCorresponde($usuario);
             } else {
                 throw new InvalidArgumentException('Acción no válida.');
@@ -81,7 +82,8 @@ final class UsuarioControlador extends ControladorBase
         }
 
         flash('aviso', 'Usuario guardado.');
-        $this->ir('/usuarios');
+        $pagina = Paginacion::parsearPagina(valorParam(Paginacion::PARAMETRO));
+        $this->ir('/usuarios?' . Paginacion::PARAMETRO . '=' . $pagina);
     }
 
     private function leerUsuario(bool $edicion, array &$campos): Usuario
@@ -100,8 +102,8 @@ final class UsuarioControlador extends ControladorBase
         $campos['estado'] = !$edicion || valorParam('estado') === 'on';
 
         $usuario = new Usuario($id, $username, $nombre, $apellido, $rol);
-        $this->asignar($usuario, 'correo', $campos['correo']);
-        $this->asignar($usuario, 'estado', $campos['estado']);
+        $usuario->correo = $campos['correo'];
+        $usuario->estado = $campos['estado'];
         return $usuario;
     }
 
@@ -164,144 +166,49 @@ final class UsuarioControlador extends ControladorBase
             valorParam('rol')
         );
         $campos = $this->camposPorFormulario($editando);
-        $this->asignar($capturado, 'correo', $campos['correo']);
-        $this->asignar($capturado, 'estado', $campos['estado']);
+        $capturado->correo = $campos['correo'];
+        $capturado->estado = $campos['estado'];
 
-        $lista = $this->listarUsuarios();
+        $lista = $this->listarUsuarios(Paginacion::parsearPagina(valorParam(Paginacion::PARAMETRO)));
         $this->ver('usuarios', 'Usuarios', '/usuarios', [
             'usuarios'      => $lista['usuarios'],
             'campos'        => $lista['campos'],
             'usuarioEditar' => $capturado,
             'camposEditar'  => $campos,
+            'pagina'        => $lista['pagina'],
             'nuevo'         => !$editando,
             'error'         => $error,
         ]);
     }
 
-    /** @return array{usuarios:Usuario[], campos:array<int,array{correo:?string,estado:bool}>} */
-    private function listarUsuarios(): array
+    /**
+     * @return array{usuarios:Usuario[], campos:array<int,array{correo:?string,estado:bool}>, pagina:Pagina}
+     */
+    private function listarUsuarios(int $numPagina): array
     {
-        $dao = new UsuarioDAO();
-        if (method_exists($dao, 'listar') && $this->modeloCompleto()) {
-            $usuarios = $dao->listar();
-            $campos = [];
-            foreach ($usuarios as $usuario) {
-                $campos[$usuario->id] = [
-                    'correo' => $usuario->correo ?? null,
-                    'estado' => (bool) $usuario->estado,
-                ];
-            }
-            return ['usuarios' => $usuarios, 'campos' => $campos];
-        }
+        $pagina = (new UsuarioDAO())->listarPaginado($numPagina, Paginacion::TAMANO_LISTA);
 
-        $ps = ConexionDB::obtener()->query(
-            "SELECT ID_USUARIO, USERNAME, NOMBRE, APELLIDO, CORREO, ROL, ESTADO "
-            . "FROM dbo.USUARIO ORDER BY APELLIDO, NOMBRE"
-        );
-        $usuarios = [];
+        $usuarios = $pagina->items();
         $campos = [];
-        while ($fila = $ps->fetch()) {
-            $usuario = new Usuario(
-                (int) $fila['ID_USUARIO'],
-                (string) $fila['USERNAME'],
-                (string) $fila['NOMBRE'],
-                (string) $fila['APELLIDO'],
-                (string) $fila['ROL']
-            );
-            $usuarios[] = $usuario;
+        foreach ($usuarios as $usuario) {
             $campos[$usuario->id] = [
-                'correo' => $fila['CORREO'] !== null ? (string) $fila['CORREO'] : null,
-                'estado' => (bool) $fila['ESTADO'],
+                'correo' => $usuario->correo ?? null,
+                'estado' => (bool) $usuario->estado,
             ];
         }
-        return ['usuarios' => $usuarios, 'campos' => $campos];
+        return ['usuarios' => $usuarios, 'campos' => $campos, 'pagina' => $pagina];
     }
 
-    private function crearUsuario(Usuario $usuario, string $password, array $campos): void
+    private function crearUsuario(Usuario $usuario, string $password): void
     {
-        $dao = new UsuarioDAO();
-        if (method_exists($dao, 'crear') && $this->modeloCompleto()) {
-            $dao->crear($usuario, $password);
-            return;
-        }
-
-        $sql = "INSERT INTO dbo.USUARIO "
-            . "(USERNAME, NOMBRE, APELLIDO, CORREO, CONTRASENA, ROL, ESTADO) "
-            . "VALUES (?, ?, ?, ?, ?, ?, 1)";
-        try {
-            ConexionDB::obtener()->prepare($sql)->execute([
-                $usuario->username,
-                $usuario->nombre,
-                $usuario->apellido,
-                $campos['correo'],
-                password_hash($password, PASSWORD_BCRYPT, ['cost' => 10]),
-                $usuario->rol,
-            ]);
-        } catch (Throwable $e) {
-            throw new \RuntimeException(
-                'No se pudo crear el usuario. Verifica que usuario y correo no estén repetidos.',
-                0,
-                $e
-            );
-        }
+        (new UsuarioDAO())->crear($usuario, $password);
     }
 
     private function actualizarUsuario(
         Usuario $usuario,
-        ?string $password,
-        array $campos
+        ?string $password
     ): void {
-        $dao = new UsuarioDAO();
-        if (method_exists($dao, 'actualizar') && $this->modeloCompleto()) {
-            $dao->actualizar($usuario, $password);
-            return;
-        }
-
-        $estado = !empty($campos['estado']);
-        if ($this->contarAdminsActivos() <= 1 && (!$estado || $usuario->rol !== 'admin')) {
-            throw new InvalidArgumentException('Debe permanecer al menos un administrador activo.');
-        }
-
-        $sql = "UPDATE dbo.USUARIO SET USERNAME=?, NOMBRE=?, APELLIDO=?, CORREO=?, "
-            . "ROL=?, ESTADO=?";
-        $params = [
-            $usuario->username,
-            $usuario->nombre,
-            $usuario->apellido,
-            $campos['correo'],
-            $usuario->rol,
-            $estado ? 1 : 0,
-        ];
-        if ($password !== null) {
-            $sql .= ", CONTRASENA=?";
-            $params[] = password_hash($password, PASSWORD_BCRYPT, ['cost' => 10]);
-        }
-        $sql .= " WHERE ID_USUARIO=?";
-        $params[] = $usuario->id;
-
-        try {
-            ConexionDB::obtener()->prepare($sql)->execute($params);
-        } catch (Throwable $e) {
-            throw new \RuntimeException(
-                'No se pudo actualizar el usuario. Verifica que usuario y correo no estén repetidos.',
-                0,
-                $e
-            );
-        }
-    }
-
-    private function contarAdminsActivos(): int
-    {
-        $ps = ConexionDB::obtener()->query(
-            "SELECT COUNT(*) FROM dbo.USUARIO WHERE ROL = 'admin' AND ESTADO = 1"
-        );
-        return (int) $ps->fetchColumn();
-    }
-
-    private function modeloCompleto(): bool
-    {
-        return property_exists(Usuario::class, 'correo')
-            && property_exists(Usuario::class, 'estado');
+        (new UsuarioDAO())->actualizar($usuario, $password);
     }
 
     private function obligatorio(string $valor, int $maximo, string $mensaje): string
@@ -326,11 +233,4 @@ final class UsuarioControlador extends ControladorBase
         return preg_match('/^-?\d+$/', trim($valor)) === 1 ? (int) $valor : null;
     }
 
-    /** Evita propiedades dinámicas si el modelo aún no declara el campo. */
-    private function asignar(object $destino, string $propiedad, mixed $valor): void
-    {
-        if (property_exists($destino, $propiedad)) {
-            $destino->{$propiedad} = $valor;
-        }
-    }
 }
