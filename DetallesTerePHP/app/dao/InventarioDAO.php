@@ -8,6 +8,8 @@ use PDO;
 use ConexionDB;
 use RuntimeException;
 use InvalidArgumentException;
+use Modelo\Pagina;
+use Paginacion;
 
 /**
  * Acceso a datos de inventario: listado, búsqueda, alta, edición y
@@ -29,11 +31,11 @@ class InventarioDAO
         . "CASE WHEN p.ID_PRODUCTO IS NOT NULL THEN 'PRODUCTO' "
         . "     WHEN m.ID_MATERIAL IS NOT NULL THEN 'MATERIAL' "
         . "     ELSE 'ARREGLO' END AS CLASE "
-        . "FROM dbo.INVENTARIO i "
-        . "LEFT JOIN dbo.PRODUCTO p ON i.ID_PRODUCTO = p.ID_PRODUCTO "
-        . "LEFT JOIN dbo.MATERIAL m ON i.ID_MATERIAL = m.ID_MATERIAL "
-        . "LEFT JOIN dbo.ARREGLO a ON i.ID_DETALLE = a.ID_DETALLE "
-        . "LEFT JOIN dbo.CATEGORIA c "
+        . "FROM INVENTARIO i "
+        . "LEFT JOIN PRODUCTO p ON i.ID_PRODUCTO = p.ID_PRODUCTO "
+        . "LEFT JOIN MATERIAL m ON i.ID_MATERIAL = m.ID_MATERIAL "
+        . "LEFT JOIN ARREGLO a ON i.ID_DETALLE = a.ID_DETALLE "
+        . "LEFT JOIN CATEGORIA c "
         . "  ON COALESCE(p.ID_CATEGORIA, m.ID_CATEGORIA, a.ID_CATEGORIA) = c.ID_CATEGORIA ";
 
     /**
@@ -42,31 +44,42 @@ class InventarioDAO
      */
     public function listar(?string $q): array
     {
-        $consulta = trim($q ?? '');
-        $sql = self::BASE_SELECT;
-
-        if ($consulta !== '') {
-            $sql .= "WHERE (COALESCE(p.NOMBRE, m.NOMBRE, a.NOMBRE) LIKE ? "
-                . "   OR EXISTS (SELECT 1 FROM dbo.DETALLE_TERMINO dt "
-                . "              JOIN dbo.TERMINOS t ON dt.ID_TERMINO = t.ID_TERMINO "
-                . "              WHERE dt.ID_INVENTARIO = i.ID_INVENTARIO AND t.PALABRA LIKE ?)) ";
-        }
-        $sql .= "ORDER BY NOMBRE";
+        [$filtro, $parametros] = $this->filtroBusqueda($q);
 
         $cn = ConexionDB::obtener();
-        $ps = $cn->prepare($sql);
-        if ($consulta !== '') {
-            $like = '%' . $consulta . '%';
-            $ps->execute([$like, $like]);
-        } else {
-            $ps->execute();
-        }
+        $ps = $cn->prepare(self::BASE_SELECT . $filtro . 'ORDER BY NOMBRE');
+        $ps->execute($parametros);
 
         $lista = [];
         while ($fila = $ps->fetch()) {
             $lista[] = $this->mapItem($fila);
         }
         return $lista;
+    }
+
+    /** Página de inventario filtrada por nombre o término de búsqueda. */
+    public function listarPaginado(?string $q, int $pagina, int $tamano): Pagina
+    {
+        [$filtro, $parametros] = $this->filtroBusqueda($q);
+        $cn = ConexionDB::obtener();
+
+        $ps = $cn->prepare('SELECT COUNT(*) FROM (' . self::BASE_SELECT . $filtro . ') AS conteo');
+        $ps->execute($parametros);
+        $total = (int) $ps->fetchColumn();
+
+        $tamano = max(1, $tamano);
+        $pagina = min(max(1, $pagina), max(1, (int) ceil($total / $tamano)));
+        $offset = Paginacion::offset($pagina, $tamano);
+        $ps = $cn->prepare(
+            self::BASE_SELECT . $filtro . "ORDER BY NOMBRE LIMIT {$tamano} OFFSET {$offset}"
+        );
+        $ps->execute($parametros);
+
+        $items = [];
+        while ($fila = $ps->fetch()) {
+            $items[] = $this->mapItem($fila);
+        }
+        return new Pagina($items, $pagina, $tamano, $total);
     }
 
     /** @return InventarioItem[] solo activos (para operaciones de stock). */
@@ -100,7 +113,7 @@ class InventarioDAO
     public function listarCategorias(): array
     {
         $cn = ConexionDB::obtener();
-        $ps = $cn->prepare("SELECT ID_CATEGORIA, NOMBRE FROM dbo.CATEGORIA ORDER BY NOMBRE");
+        $ps = $cn->prepare("SELECT ID_CATEGORIA, NOMBRE FROM CATEGORIA ORDER BY NOMBRE");
         $ps->execute();
         $lista = [];
         while ($f = $ps->fetch()) {
@@ -114,7 +127,7 @@ class InventarioDAO
     {
         $cn = ConexionDB::obtener();
         $ps = $cn->prepare(
-            "SELECT ID_MATERIAL, NOMBRE FROM dbo.MATERIAL WHERE ESTADO = 1 ORDER BY NOMBRE"
+            "SELECT ID_MATERIAL, NOMBRE FROM MATERIAL WHERE ESTADO = 1 ORDER BY NOMBRE"
         );
         $ps->execute();
         $lista = [];
@@ -133,7 +146,7 @@ class InventarioDAO
         $nombre = trim($nombre);
         $cn = ConexionDB::obtener();
 
-        $ps = $cn->prepare("SELECT ID_CATEGORIA FROM dbo.CATEGORIA WHERE NOMBRE = ?");
+        $ps = $cn->prepare("SELECT ID_CATEGORIA FROM CATEGORIA WHERE NOMBRE = ?");
         $ps->execute([$nombre]);
         $id = $ps->fetchColumn();
         if ($id !== false && $id !== null) {
@@ -141,7 +154,7 @@ class InventarioDAO
         }
 
         return ConexionDB::insertarId(
-            "INSERT INTO dbo.CATEGORIA (NOMBRE) VALUES (?)",
+            "INSERT INTO CATEGORIA (NOMBRE) VALUES (?)",
             [$nombre]
         );
     }
@@ -159,10 +172,10 @@ class InventarioDAO
         try {
             $ps = $cn->prepare($sqlEnt);
             $ps->execute($this->paramsEntidad($it, true));
-            $idEnt = (int) $cn->query('SELECT CAST(SCOPE_IDENTITY() AS INT)')->fetchColumn();
+            $idEnt = (int) $cn->query('SELECT LAST_INSERT_ID()')->fetchColumn();
 
             $psInv = $cn->prepare(
-                "INSERT INTO dbo.INVENTARIO ({$colInventario}, STOCK_ACT, STOCK_MIN, TIPO_ALMACEN, UNIDAD_MEDIDA) "
+                "INSERT INTO INVENTARIO ({$colInventario}, STOCK_ACT, STOCK_MIN, TIPO_ALMACEN, UNIDAD_MEDIDA) "
                 . "VALUES (?,?,?,?,?)"
             );
             $psInv->execute([$idEnt, $it->stockAct, $it->stockMin, $it->tipoAlmacen, $it->unidadMedida]);
@@ -189,7 +202,7 @@ class InventarioDAO
             $ps->execute($this->paramsEntidadUpdate($it, $admin, $idEntidad));
 
             $psInv = $cn->prepare(
-                "UPDATE dbo.INVENTARIO SET STOCK_MIN=?, UNIDAD_MEDIDA=?, TIPO_ALMACEN=? WHERE ID_INVENTARIO=?"
+                "UPDATE INVENTARIO SET STOCK_MIN=?, UNIDAD_MEDIDA=?, TIPO_ALMACEN=? WHERE ID_INVENTARIO=?"
             );
             $psInv->execute([$it->stockMin, $it->unidadMedida, $it->tipoAlmacen, $it->idInventario]);
             $cn->commit();
@@ -216,21 +229,19 @@ class InventarioDAO
         $cn = ConexionDB::obtener();
         $cn->beginTransaction();
         try {
-            $psA = $cn->prepare(
-                "INSERT INTO dbo.AJUSTE_INVENTARIO (ID_USUARIO, FECHA) VALUES (?, SYSUTCDATETIME());"
-                . " SELECT CAST(SCOPE_IDENTITY() AS INT)"
+            $idAjuste = ConexionDB::insertarId(
+                "INSERT INTO AJUSTE_INVENTARIO (ID_USUARIO, FECHA) VALUES (?, NOW(3))",
+                [$idUsuario]
             );
-            $psA->execute([$idUsuario]);
-            $idAjuste = (int) $psA->fetchColumn();
 
             $psD = $cn->prepare(
-                "INSERT INTO dbo.DETALLE_AJUSTE (ID_AJUSTE, ID_INVENTARIO, CANTIDAD, TIPO_AJUSTE, MOTIVO) "
+                "INSERT INTO DETALLE_AJUSTE (ID_AJUSTE, ID_INVENTARIO, CANTIDAD, TIPO_AJUSTE, MOTIVO) "
                 . "VALUES (?,?,?,?,?)"
             );
             $psD->execute([$idAjuste, $idInventario, $delta, 'MANUAL', $motivo]);
 
             $psU = $cn->prepare(
-                "UPDATE dbo.INVENTARIO SET STOCK_ACT = STOCK_ACT + ? "
+                "UPDATE INVENTARIO SET STOCK_ACT = STOCK_ACT + ? "
                 . "WHERE ID_INVENTARIO = ? AND STOCK_ACT + ? >= 0"
             );
             $psU->execute([$delta, $idInventario, $delta]);
@@ -239,8 +250,8 @@ class InventarioDAO
             }
 
             $psM = $cn->prepare(
-                "INSERT INTO dbo.MOVIMIENTO_INVENTARIO (ID_USUARIO, ID_INVENTARIO, FECHA_MOVIMIENTO, TIPO_MOVIMIENTO, CANTIDAD) "
-                . "VALUES (?, ?, SYSUTCDATETIME(), ?, ?)"
+                "INSERT INTO MOVIMIENTO_INVENTARIO (ID_USUARIO, ID_INVENTARIO, FECHA_MOVIMIENTO, TIPO_MOVIMIENTO, CANTIDAD) "
+                . "VALUES (?, ?, NOW(3), ?, ?)"
             );
             $psM->execute([$idUsuario, $idInventario, $tipoMov, $cantidad]);
 
@@ -280,19 +291,39 @@ class InventarioDAO
         return $it;
     }
 
+    /**
+     * @return array{string, array<int,string>}
+     */
+    private function filtroBusqueda(?string $q): array
+    {
+        $consulta = trim($q ?? '');
+        if ($consulta === '') {
+            return ['', []];
+        }
+
+        $like = '%' . $consulta . '%';
+        return [
+            "WHERE (COALESCE(p.NOMBRE, m.NOMBRE, a.NOMBRE) LIKE ? "
+                . "OR EXISTS (SELECT 1 FROM DETALLE_TERMINO dt "
+                . "JOIN TERMINOS t ON dt.ID_TERMINO = t.ID_TERMINO "
+                . "WHERE dt.ID_INVENTARIO = i.ID_INVENTARIO AND t.PALABRA LIKE ?)) ",
+            [$like, $like],
+        ];
+    }
+
     private function sqlEntidadInsert(string $clase): array
     {
         return match ($clase) {
             'PRODUCTO' => [
-                "INSERT INTO dbo.PRODUCTO (ID_CATEGORIA, NOMBRE, TIPO, PRECIO_COMPRA, PRECIO_VENTA, ESTADO, ID_MATERIAL) VALUES (?,?,?,?,?,?,?)",
+                "INSERT INTO PRODUCTO (ID_CATEGORIA, NOMBRE, TIPO, PRECIO_COMPRA, PRECIO_VENTA, ESTADO, ID_MATERIAL) VALUES (?,?,?,?,?,?,?)",
                 'ID_PRODUCTO',
             ],
             'MATERIAL' => [
-                "INSERT INTO dbo.MATERIAL (ID_CATEGORIA, NOMBRE, TIPO, PRECIO_COMPRA, PRECIO_VENTA, ESTADO) VALUES (?,?,?,?,?,?)",
+                "INSERT INTO MATERIAL (ID_CATEGORIA, NOMBRE, TIPO, PRECIO_COMPRA, PRECIO_VENTA, ESTADO) VALUES (?,?,?,?,?,?)",
                 'ID_MATERIAL',
             ],
             'ARREGLO' => [
-                "INSERT INTO dbo.ARREGLO (ID_CATEGORIA, NOMBRE, PRECIO_COMPRA, PRECIO_VENTA, ESTADO) VALUES (?,?,?,?,?)",
+                "INSERT INTO ARREGLO (ID_CATEGORIA, NOMBRE, PRECIO_COMPRA, PRECIO_VENTA, ESTADO) VALUES (?,?,?,?,?)",
                 'ID_DETALLE',
             ],
             default => throw new InvalidArgumentException('Clase no válida: ' . $clase),
@@ -304,14 +335,14 @@ class InventarioDAO
         $id = $this->idEntidad($it);
         $sql = match ($it->clase) {
             'PRODUCTO' => $admin
-                ? "UPDATE dbo.PRODUCTO SET ID_CATEGORIA=?, NOMBRE=?, TIPO=?, PRECIO_COMPRA=?, PRECIO_VENTA=?, ESTADO=?, ID_MATERIAL=? WHERE ID_PRODUCTO=?"
-                : "UPDATE dbo.PRODUCTO SET ID_CATEGORIA=?, NOMBRE=?, TIPO=?, ID_MATERIAL=? WHERE ID_PRODUCTO=?",
+                ? "UPDATE PRODUCTO SET ID_CATEGORIA=?, NOMBRE=?, TIPO=?, PRECIO_COMPRA=?, PRECIO_VENTA=?, ESTADO=?, ID_MATERIAL=? WHERE ID_PRODUCTO=?"
+                : "UPDATE PRODUCTO SET ID_CATEGORIA=?, NOMBRE=?, TIPO=?, ID_MATERIAL=? WHERE ID_PRODUCTO=?",
             'MATERIAL' => $admin
-                ? "UPDATE dbo.MATERIAL SET ID_CATEGORIA=?, NOMBRE=?, TIPO=?, PRECIO_COMPRA=?, PRECIO_VENTA=?, ESTADO=? WHERE ID_MATERIAL=?"
-                : "UPDATE dbo.MATERIAL SET ID_CATEGORIA=?, NOMBRE=?, TIPO=? WHERE ID_MATERIAL=?",
+                ? "UPDATE MATERIAL SET ID_CATEGORIA=?, NOMBRE=?, TIPO=?, PRECIO_COMPRA=?, PRECIO_VENTA=?, ESTADO=? WHERE ID_MATERIAL=?"
+                : "UPDATE MATERIAL SET ID_CATEGORIA=?, NOMBRE=?, TIPO=? WHERE ID_MATERIAL=?",
             'ARREGLO' => $admin
-                ? "UPDATE dbo.ARREGLO SET ID_CATEGORIA=?, NOMBRE=?, PRECIO_COMPRA=?, PRECIO_VENTA=?, ESTADO=? WHERE ID_DETALLE=?"
-                : "UPDATE dbo.ARREGLO SET ID_CATEGORIA=?, NOMBRE=? WHERE ID_DETALLE=?",
+                ? "UPDATE ARREGLO SET ID_CATEGORIA=?, NOMBRE=?, PRECIO_COMPRA=?, PRECIO_VENTA=?, ESTADO=? WHERE ID_DETALLE=?"
+                : "UPDATE ARREGLO SET ID_CATEGORIA=?, NOMBRE=? WHERE ID_DETALLE=?",
             default => throw new InvalidArgumentException('Clase no válida: ' . $it->clase),
         };
         return [$sql, $id];
