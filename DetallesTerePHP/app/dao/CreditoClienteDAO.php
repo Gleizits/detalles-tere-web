@@ -14,29 +14,21 @@ use ExcepcionNegocio;
 class CreditoClienteDAO
 {
     private const SQL_CREAR =
-        "INSERT INTO dbo.CREDITO_CLIENTE "
+        "INSERT INTO CREDITO_CLIENTE "
         . "(ID_CLIENTE, MONTO, ESTADO, FECHA, FECHA_VENCIMIENTO, ID_USUARIO) "
-        . "VALUES (?, ?, 'ACTIVO', SYSUTCDATETIME(), "
-        . "DATEADD(MONTH, 3, SYSUTCDATETIME()), ?)";
+        . "VALUES (?, ?, 'ACTIVO', NOW(3), "
+        . "DATE_ADD(NOW(3), INTERVAL 3 MONTH), ?)";
 
     private const SQL_SALDO =
-        "SELECT COALESCE(SUM(MONTO), 0) FROM dbo.CREDITO_CLIENTE WITH (UPDLOCK, ROWLOCK) "
+        "SELECT COALESCE(SUM(MONTO), 0) FROM CREDITO_CLIENTE "
         . "WHERE ID_CLIENTE = ? AND ESTADO = 'ACTIVO' "
-        . "AND (FECHA_VENCIMIENTO IS NULL OR FECHA_VENCIMIENTO >= SYSUTCDATETIME())";
+        . "AND (FECHA_VENCIMIENTO IS NULL OR FECHA_VENCIMIENTO >= NOW(3)) "
+        . "FOR UPDATE";
 
     private const SQL_APLICAR =
-        "UPDATE dbo.CREDITO_CLIENTE SET ESTADO = 'CANJEADO', ID_VENTA = ? "
+        "UPDATE CREDITO_CLIENTE SET ESTADO = 'CANJEADO', ID_VENTA = ? "
         . "WHERE ID_CLIENTE = ? AND ESTADO = 'ACTIVO' "
-        . "AND (FECHA_VENCIMIENTO IS NULL OR FECHA_VENCIMIENTO >= SYSUTCDATETIME())";
-
-    // El esquema PHP aún no trae la migración que agrega ID_VENTA; si falta,
-    // se omite esa columna pero se conserva la regla de canje.
-    private const SQL_APLICAR_SIN_VENTA =
-        "UPDATE dbo.CREDITO_CLIENTE SET ESTADO = 'CANJEADO' "
-        . "WHERE ID_CLIENTE = ? AND ESTADO = 'ACTIVO' "
-        . "AND (FECHA_VENCIMIENTO IS NULL OR FECHA_VENCIMIENTO >= SYSUTCDATETIME())";
-
-    private static ?bool $tieneIdVenta = null;
+        . "AND (FECHA_VENCIMIENTO IS NULL OR FECHA_VENCIMIENTO >= NOW(3))";
 
     /** Convierte un adelanto no reembolsable en saldo a favor vigente. */
     public function crearDesdeCancelacion(?PDO $cn, int $idCliente, ?float $monto, int $idUsuario): void
@@ -68,22 +60,6 @@ class CreditoClienteDAO
             );
         }
 
-        if ($this->tieneIdVenta($cn)) {
-            $cn->prepare(self::SQL_APLICAR)->execute([$idVenta, $idCliente]);
-            return;
-        }
-        $cn->prepare(self::SQL_APLICAR_SIN_VENTA)->execute([$idCliente]);
-    }
-
-    private function tieneIdVenta(PDO $cn): bool
-    {
-        if (self::$tieneIdVenta === null) {
-            $ps = $cn->prepare("SELECT COL_LENGTH('dbo.CREDITO_CLIENTE', 'ID_VENTA')");
-            $ps->execute();
-            $valor = $ps->fetchColumn();
-            $ps->closeCursor();
-            self::$tieneIdVenta = $valor !== false && $valor !== null;
-        }
-        return self::$tieneIdVenta;
+        $cn->prepare(self::SQL_APLICAR)->execute([$idVenta, $idCliente]);
     }
 }
