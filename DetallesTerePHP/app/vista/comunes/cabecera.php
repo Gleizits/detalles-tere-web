@@ -15,7 +15,7 @@
     <link rel="stylesheet" href="<?= url('/assets/css/bootstrap.min.css') ?>">
     <link rel="stylesheet" href="<?= url('/assets/css/bootstrap-icons.min.css') ?>">
     <!-- ?v= fuerza al navegador a descargar el CSS tras cada cambio -->
-    <link rel="stylesheet" href="<?= url('/assets/css/app.css?v=2026-11-24a') ?>">
+    <link rel="stylesheet" href="<?= url('/assets/css/app.css?v=2026-12-05a') ?>">
 </head>
 <body>
 
@@ -46,12 +46,12 @@
             ['/usuarios',   'Usuarios',  'bi-people',       true],
         ];
         $seccionAnterior = null;
-        foreach ($enlaces as [$ruta, $texto, $icono, $esAdmin]) {
-            if ($esAdmin && !$usuario->esAdmin()) {
+        foreach ($enlaces as [$ruta, $texto, $icono, $requiereAdmin]) {
+            if ($requiereAdmin && !$usuario->esAdmin()) {
                 continue;
             }
             // Separador antes del primer enlace de administración.
-            if ($esAdmin && $seccionAnterior === false) {
+            if ($requiereAdmin && $seccionAnterior === false) {
                 echo '<div class="sidebar-separador" role="separator"></div>';
             }
             $activo = $seccion === $ruta;
@@ -63,7 +63,7 @@
                 <span class="sidebar-texto"><?= e($texto) ?></span>
             </a>
             <?php
-            $seccionAnterior = $esAdmin;
+            $seccionAnterior = $requiereAdmin;
         }
         ?>
     </nav>
