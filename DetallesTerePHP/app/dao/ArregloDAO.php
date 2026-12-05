@@ -14,8 +14,8 @@ class ArregloDAO
     private const SQL_LISTAR =
         "SELECT a.ID_DETALLE, a.ID_CATEGORIA, a.NOMBRE, a.PRECIO_COMPRA, a.PRECIO_VENTA,
                 c.NOMBRE AS CATEGORIA
-         FROM dbo.ARREGLO a
-         LEFT JOIN dbo.CATEGORIA c ON a.ID_CATEGORIA = c.ID_CATEGORIA
+         FROM ARREGLO a
+         LEFT JOIN CATEGORIA c ON a.ID_CATEGORIA = c.ID_CATEGORIA
          ORDER BY a.NOMBRE";
 
     /** @return Arreglo[] */
@@ -39,7 +39,7 @@ class ArregloDAO
 
     public function insertar(Arreglo $a): int
     {
-        $sql = "INSERT INTO dbo.ARREGLO (ID_CATEGORIA, NOMBRE, PRECIO_COMPRA, PRECIO_VENTA)
+        $sql = "INSERT INTO ARREGLO (ID_CATEGORIA, NOMBRE, PRECIO_COMPRA, PRECIO_VENTA)
                 VALUES (?, ?, ?, ?)";
         return ConexionDB::insertarId($sql, [
             $a->idCategoria, $a->nombre, $a->precioCompra, $a->precioVenta
