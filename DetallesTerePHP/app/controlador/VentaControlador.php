@@ -6,7 +6,9 @@ use Dao\CajaDAO;
 use Dao\ClienteDAO;
 use Dao\InventarioDAO;
 use Dao\VentaDAO;
+use LimpiezaCotizaciones;
 use Modelo\DetalleVenta;
+use Paginacion;
 use Throwable;
 
 /**
@@ -25,8 +27,17 @@ final class VentaControlador extends ControladorBase
         $usuario = $this->usuario();
         $caja = (new CajaDAO())->cajaAbierta($usuario->id);
 
+        // Limpieza oportunista de cotizaciones vencidas (antes un Timer
+        // en Java; ver app/lib/LimpiezaCotizaciones.php).
+        LimpiezaCotizaciones::ejecutarSiCorresponde();
+
         $q = valorParam('q');
-        $items = (new InventarioDAO())->listar($q === '' ? null : $q);
+        $pagina = (new InventarioDAO())->listarPaginado(
+            $q,
+            Paginacion::parsearPagina(valorParam(Paginacion::PARAMETRO)),
+            Paginacion::TAMANO_CATALOGO
+        );
+        $items = $pagina->items();
 
         // El empleado no ve precio de costo (coherencia con el servlet).
         if (!$usuario->esAdmin()) {
@@ -44,6 +55,7 @@ final class VentaControlador extends ControladorBase
         $this->ver('venta', 'Venta', '/venta', [
             'caja'         => $caja,
             'items'        => $items,
+            'pagina'       => $pagina,
             'q'            => $q,
             'carrito'      => $carrito,
             'totalCarrito' => round($totalCarrito, 2),
