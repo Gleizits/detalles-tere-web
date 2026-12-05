@@ -15,8 +15,8 @@ class CreditoDAO
         "SELECT c.ID_CREDITO_CLIENTE, c.ID_CLIENTE, c.ID_INVENTARIO, c.MONTO, c.ESTADO,
                 c.FECHA, c.FECHA_VENCIMIENTO, c.ID_USUARIO,
                 cl.NOMBRE AS NOMBRE_CLIENTE, cl.NUM_WSP
-         FROM dbo.CREDITO_CLIENTE c
-         JOIN dbo.CLIENTE cl ON c.ID_CLIENTE = cl.ID_CLIENTE
+         FROM CREDITO_CLIENTE c
+         JOIN CLIENTE cl ON c.ID_CLIENTE = cl.ID_CLIENTE
          ORDER BY c.FECHA DESC";
 
     /** @return CreditoCliente[] */
@@ -44,7 +44,7 @@ class CreditoDAO
 
     public function insertar(CreditoCliente $c): int
     {
-        $sql = "INSERT INTO dbo.CREDITO_CLIENTE (
+        $sql = "INSERT INTO CREDITO_CLIENTE (
                 ID_CLIENTE, ID_INVENTARIO, MONTO, ESTADO, FECHA, FECHA_VENCIMIENTO, ID_USUARIO)
                 VALUES (?, ?, ?, ?, ?, ?, ?)";
         return ConexionDB::insertarId($sql, [
