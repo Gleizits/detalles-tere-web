@@ -15,9 +15,9 @@ use Seguridad;
  *  - Rotación del token CSRF tras autenticarse (session fixation).
  *  - Destino validado contra una ruta conocida (anti open-redirect).
  *
- * El estado de los intentos vive en un archivo temporal por proceso;
- * en un servidor con varios workers se pierde el conteo entre procesos,
- * pero el límite sigue actuando dentro de cada uno.
+ * El estado de los intentos vive en la tabla INTENTO_LOGIN (ver
+ * Dao\IntentoLoginDAO): en un hosting compartido los procesos PHP no
+ * comparten ficheros, así que un archivo del proyecto no serviría.
  */
 final class LoginControlador extends ControladorBase
 {
@@ -27,6 +27,8 @@ final class LoginControlador extends ControladorBase
     private const FALLOS_SIN_BACKOFF = 3;
     private const BACKOFF_INICIAL_SEG = 2;
     private const BACKOFF_MAX_SEG = 60;
+
+    private ?\Dao\IntentoLoginDAO $daoIntentos = null;
 
     /** Rutas internas admitidas como destino tras el login. */
     private const RUTAS_PERMITIDAS = [
@@ -57,11 +59,14 @@ final class LoginControlador extends ControladorBase
 
         $username = valorParam('username');
         $password = $_POST['password'] ?? '';
+        $password = is_string($password) ? $password : '';
+        if (strlen($password) > 4096) {
+            $password = "\0";
+        }
         $destino  = valorParam('destino');
         $ip       = $this->ipCliente();
-        $clave    = strtolower($username) . '|' . $ip;
 
-        $aviso = $this->mensajeDeBloqueo($clave, $ip);
+        $aviso = $this->mensajeDeBloqueo($username, $ip);
         if ($aviso !== null) {
             $this->verSuelta('login', 'Iniciar sesión', [
                 'error'    => $aviso,
@@ -74,7 +79,7 @@ final class LoginControlador extends ControladorBase
         $usuario = $dao->login($username, $password);
 
         if ($usuario === null) {
-            $this->registrarFallo($clave, $ip);
+            $this->registrarFallo($username, $ip);
             $this->verSuelta('login', 'Iniciar sesión', [
                 'error'    => 'Usuario o contraseña incorrectos.',
                 'username' => $username,
@@ -82,7 +87,8 @@ final class LoginControlador extends ControladorBase
             ]);
         }
 
-        unset($this->intentos()[$clave]);
+        // Login correcto: se olvida el contador de este usuario.
+        $this->daoIntentos()->olvidar(\Dao\IntentoLoginDAO::claveUsuario($username, $ip));
 
         // Anti session fixation: identificador nuevo tras autenticarse.
         session_regenerate_id(true);
@@ -97,86 +103,39 @@ final class LoginControlador extends ControladorBase
     // Límite de intentos: por usuario+IP, por IP y con backoff
     // ------------------------------------------------------------------
 
-    /** @return array<string, array{0:int,1:int,2:int}> */
-    private function &intentos(): array
+    private function daoIntentos(): \Dao\IntentoLoginDAO
     {
-        static $almacen = [];
-        $this->cargar($almacen);
-        return $almacen;
-    }
-
-    /** @return array<string, array{0:int,1:int,2:int}> */
-    private function &intentosIp(): array
-    {
-        static $almacen = [];
-        $this->cargar($almacen, true);
-        return $almacen;
-    }
-
-    /** Persiste los contadores en un archivo temporal del proyecto. */
-    private function guardar(array $datos, bool $porIp): void
-    {
-        $ruta = $this->archivoIntentos($porIp);
-        @file_put_contents($ruta, json_encode($datos), LOCK_EX);
-    }
-
-    /** @param array<string, array{0:int,1:int,2:int}> $almacen */
-    private function cargar(array &$almacen, bool $porIp = false): void
-    {
-        if ($almacen !== []) {
-            return;
-        }
-        $ruta = $this->archivoIntentos($porIp);
-        if (!is_file($ruta)) {
-            return;
-        }
-        $crudo = @file_get_contents($ruta);
-        $datos = $crudo === false ? null : json_decode($crudo, true);
-        $almacen = is_array($datos) ? $datos : [];
-    }
-
-    private function archivoIntentos(bool $porIp): string
-    {
-        return APP_RUTA . '/var/' . ($porIp ? 'intentos_ip.json' : 'intentos.json');
+        return $this->daoIntentos ??= new \Dao\IntentoLoginDAO();
     }
 
     /** null si se puede intentar; si no, el mensaje que ve el usuario. */
-    private function mensajeDeBloqueo(string $clave, string $ip): ?string
+    private function mensajeDeBloqueo(string $username, string $ip): ?string
     {
-        $ahora = time();
+        $dao = $this->daoIntentos();
 
         // Tope por dirección IP (atacante que rota usuarios).
-        $porIp = &$this->intentosIp();
-        if (isset($porIp[$ip])) {
-            if ($ahora - $porIp[$ip][1] >= self::VENTANA_SEG) {
-                unset($porIp[$ip]);
-                $this->guardar($porIp, true);
-            } elseif ($porIp[$ip][0] >= self::MAX_POR_IP) {
-                return 'Demasiados intentos desde esta dirección. '
-                    . 'Vuelve a intentarlo en unos minutos.';
-            }
+        $porIp = $dao->leer(\Dao\IntentoLoginDAO::claveIp($ip), self::VENTANA_SEG);
+        if ($porIp !== null && $porIp['fallos'] >= self::MAX_POR_IP) {
+            return 'Demasiados intentos desde esta dirección. '
+                . 'Vuelve a intentarlo en unos minutos.';
         }
 
-        $intentos = &$this->intentos();
-        if (!isset($intentos[$clave])) {
+        $clave = \Dao\IntentoLoginDAO::claveUsuario($username, $ip);
+        $estado = $dao->leer($clave, self::VENTANA_SEG);
+        if ($estado === null) {
             return null;
         }
-        if ($ahora - $intentos[$clave][1] >= self::VENTANA_SEG) {
-            unset($intentos[$clave]);
-            $this->guardar($intentos, false);
-            return null;
-        }
-        if ($intentos[$clave][0] >= self::MAX_INTENTOS) {
+        if ($estado['fallos'] >= self::MAX_INTENTOS) {
             return 'Demasiados intentos fallidos. '
                 . 'Vuelve a intentarlo en unos minutos.';
         }
 
         // Backoff exponencial a partir del 4.º fallo: 2 s, 4 s, 8 s ... 60 s.
-        $fallos = $intentos[$clave][0];
+        $fallos = $estado['fallos'];
         if ($fallos > self::FALLOS_SIN_BACKOFF) {
             $exponente = min($fallos - self::FALLOS_SIN_BACKOFF - 1, 5);
             $espera = min(self::BACKOFF_INICIAL_SEG * (2 ** $exponente), self::BACKOFF_MAX_SEG);
-            $desdeUltimoFallo = $ahora - $intentos[$clave][2];
+            $desdeUltimoFallo = time() - $estado['ultimo'];
             if ($desdeUltimoFallo < $espera) {
                 $segundos = (int) ceil($espera - $desdeUltimoFallo);
                 return 'Espera ' . $segundos . ' segundo' . ($segundos === 1 ? '' : 's')
@@ -186,23 +145,23 @@ final class LoginControlador extends ControladorBase
         return null;
     }
 
-    private function registrarFallo(string $clave, string $ip): void
+    /** Suma un fallo al contador del usuario y al agregado de la IP. */
+    private function registrarFallo(string $username, string $ip): void
     {
-        $ahora = time();
-
-        $intentos = &$this->intentos();
-        $actual = $intentos[$clave] ?? null;
-        $intentos[$clave] = ($actual === null || $ahora - $actual[1] >= self::VENTANA_SEG)
-            ? [1, $ahora, $ahora]
-            : [$actual[0] + 1, $actual[1], $ahora];
-        $this->guardar($intentos, false);
-
-        $porIp = &$this->intentosIp();
-        $actualIp = $porIp[$ip] ?? null;
-        $porIp[$ip] = ($actualIp === null || $ahora - $actualIp[1] >= self::VENTANA_SEG)
-            ? [1, $ahora, $ahora]
-            : [$actualIp[0] + 1, $actualIp[1], $ahora];
-        $this->guardar($porIp, true);
+        $dao = $this->daoIntentos();
+        $dao->registrarFallo(
+            \Dao\IntentoLoginDAO::claveUsuario($username, $ip),
+            $ip,
+            mb_substr($username, 0, 50),
+            self::VENTANA_SEG
+        );
+        $dao->registrarFallo(
+            \Dao\IntentoLoginDAO::claveIp($ip),
+            $ip,
+            mb_substr($username, 0, 50),
+            self::VENTANA_SEG
+        );
+        $dao->purgar(self::VENTANA_SEG);
     }
 
     // ------------------------------------------------------------------
