@@ -15,6 +15,9 @@ final class Seguridad
 {
     private const CLAVE_TOKEN = 'csrfToken';
 
+    private static bool $usuarioConsultado = false;
+    private static ?Modelo\Usuario $usuarioAutenticado = null;
+
     /** Cabeceras anti-clickjacking/sniffing y CSP (idénticas a las de Java). */
     public static function cabecerasSeguridad(string $ruta): void
     {
@@ -39,6 +42,10 @@ final class Seguridad
         header('Referrer-Policy: strict-origin-when-cross-origin');
         header('Permissions-Policy: geolocation=(), microphone=(), camera=(), payment=()');
         header('Content-Security-Policy: ' . $csp);
+
+        if (!empty($_SERVER['HTTPS']) && strtolower((string) $_SERVER['HTTPS']) !== 'off') {
+            header('Strict-Transport-Security: max-age=31536000');
+        }
 
         if (str_starts_with($ruta, '/assets/')) {
             // Recursos estáticos: siempre revalidar para no servir CSS/JS viejos.
@@ -101,13 +108,32 @@ final class Seguridad
 
     public static function usuarioEnSesion(): ?Modelo\Usuario
     {
+        if (self::$usuarioConsultado) {
+            return self::$usuarioAutenticado;
+        }
+        self::$usuarioConsultado = true;
+
         $u = $_SESSION['usuario'] ?? null;
-        return $u instanceof Modelo\Usuario ? $u : null;
+        if (!$u instanceof Modelo\Usuario) {
+            return null;
+        }
+
+        $actual = (new \Dao\UsuarioDAO())->buscarPorId($u->id);
+        if ($actual === null || !$actual->estado) {
+            self::cerrarSesion();
+            return null;
+        }
+
+        $_SESSION['usuario'] = $actual;
+        self::$usuarioAutenticado = $actual;
+        return $actual;
     }
 
     /** Cierra la sesión y limpia la cookie. */
     public static function cerrarSesion(): void
     {
+        self::$usuarioConsultado = true;
+        self::$usuarioAutenticado = null;
         $_SESSION = [];
 
         if (ini_get('session.use_cookies') === '1') {
